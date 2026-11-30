@@ -69,7 +69,7 @@
   "addPlaceholder": "Was brauchst du?",
   "addItem": "Artikel hinzufügen",
   "add": "Hinzufügen",
-  "counts": "{open} offen · {done} erledigt",
+  "progress": "{done} von {total} erledigt",
   "empty": "Noch leer. Tippe oben einen Artikel in deiner Sprache ein.",
   "other": "Sonstiges",
   "inCart": "Im Wagen",

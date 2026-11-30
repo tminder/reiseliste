@@ -309,6 +309,7 @@ test.describe('Schliesst bald (D-099)', () => {
     await seed(page, [item(1, 'Milch', 'milch')])
     await page.goto(`/#/l/${LIST}`)
     await expect(page.locator('.shop-hours')).toHaveText('· schliesst 21:30')
+    await expect(page.locator('.shop-current')).not.toContainText(/\d+ m/) // nur eine Angabe neben dem Namen (D-109)
   })
 })
 

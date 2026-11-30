@@ -262,10 +262,15 @@ export function ShopBar({
               {here && <span className="muted">{t('shopIn')} </span>}
               {shopTitle(current, streetOf(current))}
             </span>
-            {!here && !shop && hoursOf(current)?.open !== false && <span className="muted">{formatDistance(current.distance)}</span>}
-            {/* Zeile oben knapp: nur wenn geschlossen ein dezentes „· zu“ (D-101); Zeiten stehen in der Auswahl */}
-            {hoursOf(current)?.open === false && <span className="muted shop-hours">· {t('hoursClosedShort')}</span>}
-            {hoursOf(current)?.closesSoon && <span className="muted shop-hours">· {hoursOf(current)!.closesSoon}</span>}
+            {/* Neben dem Namen nur eine Angabe, damit er Platz hat (D-109): geschlossen, sonst „schliesst 20:00“,
+                sonst die Distanz (nur beim Vorschlag). Alles weitere steht in der Ladenauswahl. */}
+            {hoursOf(current)?.open === false ? (
+              <span className="muted shop-hours">· {t('hoursClosedShort')}</span>
+            ) : hoursOf(current)?.closesSoon ? (
+              <span className="muted shop-hours">· {hoursOf(current)!.closesSoon}</span>
+            ) : (
+              !here && !shop && <span className="muted">{formatDistance(current.distance)}</span>
+            )}
           </>
         ) : (
           <>

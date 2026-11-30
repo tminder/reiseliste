@@ -70,6 +70,7 @@ Stand: 2026-11-30 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-083 · Startbildschirm beim Laden
 - D-085 · Offene Artikel über das Menü „…“ löschen
 - D-097 · Namen bei Artikeln ausschaltbar
+- D-109 · Kopf der Liste knapp: eine Angabe neben dem Laden, Fortschritt erst ab dem ersten Haken
 
 **Im Laden** – Ladensuche, Öffnungszeiten, Fotos, Zeigen-Karte, Umrechnen
 
@@ -512,6 +513,12 @@ Stand: 2026-11-30 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** In den Listen-Einstellungen gibt es „Namen bei Artikeln zeigen“ (Standard: an). Die Einstellung gilt pro Liste und nur auf diesem Gerät.
 - **Begründung:** Wunsch des Inhabers. Wer die Namen nicht braucht, hat eine ruhigere Liste; andere Mitglieder entscheiden für sich selbst.
 - **Folgen:** Ein neues Gerät zeigt die Namen wieder, bis man sie dort ausschaltet.
+
+### D-109 · Kopf der Liste knapp: eine Angabe neben dem Laden, Fortschritt erst ab dem ersten Haken
+
+- **Entscheidung:** Neben dem Ladennamen steht in der Ladenzeile nur eine Angabe: „· geschlossen“, sonst „· schliesst 20:00“ (weniger als eine Stunde vor Ladenschluss, D-099), sonst beim Vorschlag die Distanz. Die Zeile „2 offen · 0 erledigt“ unter dem Eingabefeld entfällt; erst wenn etwas abgehakt ist, steht dort „1 von 2 erledigt“.
+- **Begründung:** Rückmeldung des Inhabers zum Layout: Mit Distanz und Schliesszeit wurde der Name gekürzt („Coop Zürich Wip…“), genau der Teil, der die Filiale unterscheidet. Die Zählung offener Artikel sagt nichts, was man nicht sieht.
+- **Folgen:** Die Distanz steht in der Ladenauswahl; bei einem Laden, der bald schliesst, sieht man sie in der Zeile nicht.
 
 ---
 

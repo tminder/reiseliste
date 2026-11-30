@@ -69,7 +69,7 @@
   "addPlaceholder": "What do you need?",
   "addItem": "Add item",
   "add": "Add",
-  "counts": "{open} open · {done} done",
+  "progress": "{done} of {total} done",
   "empty": "Still empty. Type an item in your language above.",
   "other": "Other",
   "inCart": "In the cart",

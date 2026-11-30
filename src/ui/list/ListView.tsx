@@ -533,11 +533,12 @@ export function ListView({ id, profile, onEditProfile }: { id: string; profile: 
         </div>
       )}
 
-      <div className="toolbar">
-        <span className="muted">
-          {t('counts', { open: open.length, done: done.length })}
-        </span>
-      </div>
+      {/* Fortschritt erst, wenn etwas erledigt ist (D-109): „3 von 8 erledigt“ */}
+      {done.length > 0 && (
+        <div className="toolbar">
+          <span className="muted">{t('progress', { done: done.length, total: open.length + done.length })}</span>
+        </div>
+      )}
 
       {items.length === 0 && <p className="empty">{t('empty')}</p>}
 

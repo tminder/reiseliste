@@ -388,3 +388,13 @@ test('Angefangene Eingabe übersteht ein Neuladen (D-016)', async ({ page, probl
   await page.reload()
   await expect(page.locator('.add input')).toHaveValue('')
 })
+
+test('Fortschritt erst, wenn etwas erledigt ist (D-109)', async ({ page, problems }) => {
+  void problems
+  await seed(page, [item(1, 'Milch', 'milch'), item(2, 'Brot', 'brot')])
+  await page.goto(`/#/l/${LIST}`)
+  await expect(page.locator('.item')).toHaveCount(2)
+  await expect(page.locator('.toolbar')).toHaveCount(0)
+  await page.locator('.item', { hasText: 'Milch' }).locator('.check').click()
+  await expect(page.locator('.toolbar')).toHaveText('1 von 2 erledigt')
+})
