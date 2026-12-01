@@ -1,6 +1,6 @@
 // Texte der Bedienoberfläche (D-053): eine JSON-Datei pro Sprache in src/locales, Format ICU MessageFormat
 // („{name}“, „{n, plural, one {# Artikel} other {# Artikel}}“). Sprache = Sprache aus dem Profil; fehlt ein Text, gilt Englisch.
-// Neue Sprache: src/locales/<lang>.json anlegen und in MESSAGES eintragen. Der Test meldet fehlende Schlüssel.
+// Neue Sprache: src/locales/<lang>.json anlegen (wird bei Bedarf geladen). Der Test meldet fehlende Schlüssel.
 
 import type { Category, Lang } from './data/dictionary'
 import de from './locales/de.json'
@@ -10,16 +10,37 @@ export type MessageKey = keyof typeof de
 
 export const MESSAGES: Partial<Record<Lang, Partial<Record<MessageKey, string>>>> = { de, en }
 
+// Weitere Sprachen der Oberfläche (D-022) werden erst bei Bedarf geladen, damit das Start-Bundle klein bleibt.
+// Offline verfügbar, weil der Service Worker alle Skripte der App speichert.
+const LAZY = import.meta.glob<{ default: Partial<Record<MessageKey, string>> }>(['./locales/*.json', '!./locales/de.json', '!./locales/en.json'])
+
+/** Texte einer Sprache laden (falls es sie gibt). Danach greift setUiLang auch für diese Sprache. */
+export async function loadUiLang(lang: Lang): Promise<void> {
+  if (MESSAGES[lang]) return
+  const load = LAZY[`./locales/${lang}.json`]
+  if (!load) return
+  try {
+    MESSAGES[lang] = (await load()).default
+  } catch {
+    /* offline und noch nicht gespeichert: Englisch */
+  }
+}
+
 let current: Lang = 'de'
 
-/** Sprache der Oberfläche setzen (aus dem Profil). Nicht übersetzte Sprachen nutzen Englisch. */
+/** Sprache der Oberfläche setzen (aus dem Profil). Noch nicht geladene oder nicht übersetzte Sprachen nutzen Englisch. */
 export function setUiLang(lang: Lang) {
   current = MESSAGES[lang] ? lang : 'en'
-  document.documentElement.lang = current
+  document.documentElement.lang = intlLang()
 }
 
 export function uiLang(): Lang {
   return current
+}
+
+/** Sprachcode für Intl (Länder-, Sprachnamen, Datum): Chinesisch der App ist traditionell (Taiwan, D-064) */
+export function intlLang(): string {
+  return current === 'zh' ? 'zh-Hant' : current
 }
 
 export function t(key: MessageKey, vars?: Record<string, string | number>): string {
@@ -99,7 +120,7 @@ export function countryName(code: string, short = false): string {
   const [iso, region] = code.split('-')
   let name = iso
   try {
-    name = new Intl.DisplayNames([current], { type: 'region' }).of(iso) ?? iso
+    name = new Intl.DisplayNames([intlLang()], { type: 'region' }).of(iso) ?? iso
   } catch {
     /* alter Browser */
   }
@@ -118,7 +139,7 @@ export function countryName(code: string, short = false): string {
 /** Name einer Sprache in der Sprache der Oberfläche, z. B. „Spanisch“ (D-088) */
 export function languageName(l: Lang): string {
   try {
-    return new Intl.DisplayNames([current], { type: 'language' }).of(l) ?? l
+    return new Intl.DisplayNames([intlLang()], { type: 'language' }).of(l) ?? l
   } catch {
     return l
   }

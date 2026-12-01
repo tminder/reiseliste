@@ -398,3 +398,19 @@ test('Fortschritt erst, wenn etwas erledigt ist (D-109)', async ({ page, problem
   await page.locator('.item', { hasText: 'Milch' }).locator('.check').click()
   await expect(page.locator('.toolbar')).toHaveText('1 von 2 erledigt')
 })
+
+test('Oberfläche in der Profilsprache, auch ausser Deutsch und Englisch (D-022)', async ({ page, problems }) => {
+  void problems
+  await seed(page, [item(1, 'Milch', 'milch')], 'IT')
+  await page.addInitScript(() => localStorage.setItem('rl:profile', JSON.stringify({ name: 'Ana', lang: 'es' })))
+  await page.goto(`/#/l/${LIST}`)
+  await expect(page.locator('.add input')).toHaveAttribute('placeholder', '¿Qué necesitas?')
+  await expect(page.locator('h3', { hasText: /Lácteos/i })).toBeVisible()
+})
+
+test('Sprache beim Einrichten wechselt die Oberfläche sofort (D-022)', async ({ page, problems }) => {
+  void problems
+  await page.goto('/')
+  await page.locator('select').first().selectOption({ label: 'Français' })
+  await expect(page.getByRole('button', { name: /C’est parti/ })).toBeVisible()
+})

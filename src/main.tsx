@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource/grand-hotel/latin-400.css' // Schriftzug des App-Namens (D-060)
 import './index.css'
 import App from './App.tsx'
+import { loadUiLang } from './i18n'
+import { profileStore } from './lib/store'
+import { guessLang } from './ui/format'
 import { registerSW } from 'virtual:pwa-register'
 import { reloadIfOutdated } from './lib/hardReload'
 import { installErrorReporting } from './lib/errors'
@@ -58,8 +61,12 @@ function resetStrayScroll() {
 window.visualViewport?.addEventListener('resize', resetStrayScroll)
 document.addEventListener('focusout', resetStrayScroll)
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+// Sprache der Oberfläche vor dem ersten Anzeigen laden (D-022): Profilsprache, sonst Gerätesprache
+const startLang = profileStore.get()?.lang ?? guessLang()
+void loadUiLang(startLang).finally(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  ),
 )

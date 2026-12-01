@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { ArrowUpDown, Copy, UserMinus } from 'lucide-react'
 import { type Lang } from '../../data/dictionary'
 import { COUNTRY_BY_CODE, LANG_LABEL } from '../../data/countries'
-import { countryLabel, t, uiLang } from '../../i18n'
+import { countryLabel, intlLang, t } from '../../i18n'
 import { CountryOptions } from '../CountryOptions'
 import { LocationSheet } from '../LocationSheet'
 import { cachedCountry } from '../../lib/country'
@@ -273,7 +273,7 @@ export function ConverterSheet({ country, profile, onClose }: { country: string;
       alive = false
     }
   }, [local, home])
-  const locale = profile.region ?? uiLang()
+  const locale = profile.region ?? intlLang()
   const from = toHome ? local : home
   const to = toHome ? home : local
   const value = Number(amount.replace(/['’\s]/g, '').replace(',', '.'))

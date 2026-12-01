@@ -1,13 +1,21 @@
 // Oberflächentexte (D-053): vollständig pro Sprache, gleiche Platzhalter, ICU-Format korrekt.
 import { describe, expect, it } from 'vitest'
-import { MESSAGES, formatMessage } from '../src/i18n'
+import { formatMessage, loadUiLang, MESSAGES } from '../src/i18n'
 import de from '../src/locales/de.json'
+import { LANGS } from '../src/data/dictionary'
+
+// Alle Sprachen der Oberfläche laden (ausser Deutsch und Englisch werden sie erst bei Bedarf nachgeladen, D-022)
+await Promise.all(LANGS.map((l) => loadUiLang(l)))
 
 const keys = Object.keys(de)
 /** Platzhalter-Namen einer Meldung, z. B. „{n, plural, …}“ → n */
 const placeholders = (msg: string) => [...msg.matchAll(/\{(\w+)(?=[,}])/g)].map((m) => m[1]).filter((v, i, a) => a.indexOf(v) === i).sort()
 
 describe('Oberflächentexte', () => {
+  it('gibt es für jede Sprache des Profils (D-022)', () => {
+    expect(LANGS.filter((l) => !MESSAGES[l])).toEqual([])
+  })
+
   it.each(Object.keys(MESSAGES))('hat in %s alle Texte und keine überzähligen', (lang) => {
     const msgs = MESSAGES[lang as keyof typeof MESSAGES]!
     expect(keys.filter((k) => !(msgs as Record<string, string>)[k]), `fehlende Texte ${lang}`).toEqual([])

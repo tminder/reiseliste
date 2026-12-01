@@ -1,7 +1,7 @@
 // Profil anlegen oder ändern: Name und Sprache (D-041), auf neuem Gerät bestehendes Mitglied wählen (D-029)
 import { useEffect, useState } from 'react'
 import { LANG_LABEL, PROFILE_LANGS } from '../data/countries'
-import { setUiLang, t, uiLang } from '../i18n'
+import { loadUiLang, setUiLang, t, uiLang } from '../i18n'
 import { MAX } from '../lib/limits'
 import { memberProfiles, profileStore, type Profile } from '../lib/store'
 import { AppVersion } from './AppVersion'
@@ -30,9 +30,14 @@ export function ProfileSetup({ onDone, onCancel, listId }: { onDone: (p: Profile
   const option = PROFILE_LANGS.find((o) => o.value === choice) ?? PROFILE_LANGS[0]
   const [, rerender] = useState(0)
   const setChoice = (v: string) => {
-    setUiLang(PROFILE_LANGS.find((o) => o.value === v)?.lang ?? 'de') // Oberfläche wechselt sofort mit
+    const lang = PROFILE_LANGS.find((o) => o.value === v)?.lang ?? 'de'
+    setUiLang(lang) // Oberfläche wechselt sofort mit (noch nicht geladene Sprache: kurz Englisch)
     setChoiceState(v)
     rerender((n) => n + 1)
+    void loadUiLang(lang).then(() => {
+      setUiLang(lang)
+      rerender((n) => n + 1)
+    })
   }
   return (
     <main className="page narrow">

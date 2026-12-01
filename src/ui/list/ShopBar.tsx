@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, LocateFixed, Map as MapIcon, MapPin, Store as StoreIcon } from 'lucide-react'
 import { isIos, mapApp, mapLink, needsMapChoice, setMapApp } from '../../lib/links'
 import { knownStreet, lookupStreets, shopTitle } from '../../lib/nearby'
-import { t, uiLang } from '../../i18n'
+import { intlLang, t } from '../../i18n'
 import { describeHours } from '../../lib/openingHours'
 import { CHOSEN_GRACE_MS, FAR_RADIUS_M, findNearbyShops, getPosition, isInsideSupermarket, formatDistance, osmCooldownS, setLocationConsent, LEFT_SHOP_M, NearbyError, recentSuggestion, type Shop } from '../../lib/nearby'
 import { RETRY_S } from './helpers'
@@ -248,7 +248,7 @@ export function ShopBar({
   // nach der letzten Aktivität) und solange man beim Laden ist. Gemessen ab dem letzten Standort dieser Sitzung.
   const here = showsInside(current, activeAt, pos)
   const options = current ? [current, ...others] : (state.shops ?? []).slice(0, 6)
-  const locale = uiLang()
+  const locale = intlLang()
   // Öffnungszeiten aus OpenStreetMap (D-099); fehlen sie beim gewählten Laden, aus der letzten Suche
   const hoursOf = (s: Shop) => describeHours(s.hours ?? state.shops?.find((x) => x.id === s.id)?.hours, t, locale)
   const streetOf = (s: Shop) => state.shops?.find((x) => x.id === s.id)?.street ?? (streets[s.id] || knownStreet(s) || undefined)

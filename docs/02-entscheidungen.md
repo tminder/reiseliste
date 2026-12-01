@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-11-30 · Nur aktuell gültige Entscheidungen, nach Bereichen geordnet, innerhalb eines Bereichs nach Nummer. Format: Entscheidung · Begründung · Folgen. Die Nummern bleiben, auch wenn ein Eintrag den Bereich wechselt; Code und Commits verweisen darauf.
+Stand: 2026-12-01 · Nur aktuell gültige Entscheidungen, nach Bereichen geordnet, innerhalb eines Bereichs nach Nummer. Format: Entscheidung · Begründung · Folgen. Die Nummern bleiben, auch wenn ein Eintrag den Bereich wechselt; Code und Commits verweisen darauf.
 
 ## Übersicht
 
@@ -20,7 +20,7 @@ Stand: 2026-11-30 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-004 · Übersetzung im MVP nur über ein eingebautes Wörterbuch
 - D-013 · Eingabe in allen Sprachen des Wörterbuchs
 - D-015 · Eigene Sprache gross, Landessprache klein mit Flagge
-- D-022 · Oberfläche mehrsprachig (Deutsch, Englisch)
+- D-022 · Oberfläche in allen Sprachen des Profils
 - D-024 · Korrekturen von Nutzern: sofort in der Liste, gesammelt und vom Inhaber geprüft
 - D-041 · International: Sprache statt Wohnland
 - D-053 · Übersetzungen als Datendateien pro Sprache, mit Länder-Abweichungen
@@ -206,9 +206,9 @@ Stand: 2026-11-30 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** Jeder Artikel zeigt gross den Namen in der Sprache des Betrachters, wie eingegeben oder aus dem Wörterbuch übersetzt. Darunter steht klein der Begriff in der Landessprache, mit der Flagge des Reiselands davor („🇪🇸 leche“), und wer den Artikel eingetragen hat. Diese Zeile steht unter dem Namen, links von den Knöpfen (D-074). Reine Zahlen werden als Anzahl angezeigt („2x“), Mengen mit Einheit bleiben unverändert („500 g“). Im Kopf der Liste stehen nur Land und Sprache, z. B. „Spanien · Español“. Tipps zu Artikeln (z. B. „Kochsahne und Schlagsahne sind oft getrennt beschriftet“) erscheinen bei offenen Artikeln auf Antippen des Glühbirnen-Symbols.
 - **Begründung:** Wunsch des Inhabers: Die eigene Sprache ist schneller lesbar, die Ansicht wird kompakter, und die Tipps stören beim Schreiben der Liste nicht.
 
-### D-022 · Oberfläche mehrsprachig (Deutsch, Englisch)
+### D-022 · Oberfläche in allen Sprachen des Profils
 
-- **Entscheidung:** Alle Texte der Oberfläche stehen in `src/locales/de.json` und `en.json` (Format siehe D-053). Die Sprache der Oberfläche folgt der Sprache im Profil. Vor dem Anlegen des Profils gilt die Sprache des Browsers. Für Sprachen ohne eigene Texte wird Englisch verwendet. Ländernamen kommen in der Oberflächensprache vom Browser (`Intl.DisplayNames`), Abteilungen und Tipps sind übersetzt. Wechselt man im Profil die Sprache, wechselt die Oberfläche sofort mit.
+- **Entscheidung:** Die Oberfläche gibt es in allen 11 Sprachen des Profils: Deutsch, Englisch, Spanisch, Portugiesisch, Französisch, Italienisch, Niederländisch, Kroatisch, Griechisch, Vietnamesisch und Chinesisch (traditionell, wie Taiwan, D-064). Die Texte stehen in `src/locales/<sprache>.json` (Format siehe D-053); Deutsch und Englisch sind im Start-Bundle, die übrigen werden vor dem ersten Anzeigen nachgeladen und offline gespeichert. Die Sprache der Oberfläche folgt der Sprache im Profil. Vor dem Anlegen des Profils gilt die Sprache des Browsers; wechselt man sie beim Einrichten, wechselt die Oberfläche sofort mit. Fehlt ein Text, gilt Englisch. Datenschutzerklärung und „Über das Projekt“ gibt es nur auf Deutsch und Englisch (andere Sprachen: Englisch). Ländernamen kommen in der Oberflächensprache vom Browser (`Intl.DisplayNames`), Abteilungen und Tipps sind übersetzt. Wechselt man im Profil die Sprache, wechselt die Oberfläche sofort mit.
 - **Begründung:** Mitreisende mit anderer Sprache sollen die App bedienen können (Ziel Z-2). Englisch deckt die meisten ab, weitere Sprachen lassen sich ohne Umbau ergänzen.
 - **Folgen:** Neue Texte immer in `de.json` und `en.json` anlegen, der Test meldet fehlende. Die übrigen Sprachen sind offen (S-008).
 
