@@ -1,6 +1,6 @@
 # Konzept: Native App für iPhone und Android
 
-Stand: 2026-11-13 · Entwurf von Claude. Entschieden ist noch nichts. Wann sich der Schritt lohnt, ist als F-006 offen.
+Stand: 2026-12-01 · Entwurf von Claude. Entschieden ist noch nichts. Wann sich der Schritt lohnt, ist als F-006 offen.
 
 ## 1. Warum überhaupt eine native App?
 
@@ -18,7 +18,7 @@ Die PWA (D-001) deckt das MVP ab. Bei echten Nutzern stösst sie auf dem iPhone 
 
 ## 2. Technischer Ansatz: Capacitor
 
-Empfehlung: **Capacitor** (Ionic, Open Source). Es verpackt die bestehende React-App in eine echte iOS- und Android-App und gibt ihr Zugriff auf native Funktionen über Plugins. Stand November 2026 ist Capacitor 8.5 aktuell.
+Empfehlung: **Capacitor** (Ionic, Open Source). Es verpackt die bestehende React-App in eine echte iOS- und Android-App und gibt ihr Zugriff auf native Funktionen über Plugins. Die aktuelle Version beim Start prüfen.
 
 | Variante | Umbau | Gefühl | Aufwand für eine Person | Bewertung |
 | --- | --- | --- | --- | --- |
@@ -52,10 +52,10 @@ Eine kleine Schicht `src/platform/` entscheidet, ob die Web- oder die native Var
 
 ### Stufe 1: nötig für eine erste App
 
-1. **Universal Links und App Links.** Ein Link wie `https://proviant.app/l/<id>` öffnet die App, falls installiert, sonst die Website.
-   - Braucht eine **eigene Domain**. Die Prüfdateien (`/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json`) müssen an der Wurzel der Domain liegen. Unter `tminder.github.io/reiseliste` geht das nicht.
+1. **Universal Links und App Links.** Ein Link wie `https://cartontheroad.app/l/<id>` öffnet die App, falls installiert, sonst die Website.
+   - Die **eigene Domain** cartontheroad.app ist vorhanden (D-006). Die Prüfdateien (`/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json`) kommen an ihre Wurzel, also nach `public/.well-known/`. GitHub Pages liefert Ordner mit Punkt nur aus, wenn `.nojekyll` vorhanden ist; prüfen.
    - Braucht **Pfad-Links statt Hash-Links**. Heute heisst es `#/l/<id>`, Universal Links werten den Teil nach `#` aber nicht aus. Die Website muss `/l/<id>` verstehen und weiterleiten. Alte Links und QR-Codes müssen weiter funktionieren.
-2. **Speicher:** Profil, Listen und Warteschlange aus `localStorage` in den nativen Speicher verlegen (`@capacitor/preferences`, später eventuell SQLite). Sonst kann iOS die Daten bei Speichermangel löschen. Die Supabase-Sitzung ebenfalls.
+2. **Speicher:** Profil, Listen und Warteschlange (Änderungen pro Feld, D-108) aus `localStorage` in den nativen Speicher verlegen (`@capacitor/preferences`, später eventuell SQLite). Sonst kann iOS die Daten bei Speichermangel löschen. Die Supabase-Sitzung ebenfalls.
 3. **Standort:** `@capacitor/geolocation` statt Browser-Standort, mit dauerhafter Freigabe und eigenen Begründungstexten.
 4. **Kamera und QR-Code:** nativer Scanner (z. B. ML Kit über ein Plugin). Schneller und zuverlässiger als jsQR (D-038).
 5. **Teilen:** natives Teilen-Menü (`@capacitor/share`).
@@ -98,7 +98,7 @@ Schon heute gibt es einen Notnagel: Beim Beitreten übernimmt die App Name und S
 | `src/lib/hardReload.ts` / Update-Prüfung (D-035) | In der App ersetzt durch App-Updates bzw. Live-Updates |
 | `vite.config.ts` | Service Worker nur im Web, nicht in der App |
 | `supabase/schema.sql` | Tabelle `push_tokens` und Regeln dazu (Stufe 2) |
-| `src/ui/list/ListView.tsx` | Vorher die Abläufe in eigene Hooks auslagern (S-044), sonst wird der Umbau unübersichtlich |
+| `src/ui/list/hooks.ts` | Abläufe der Listenansicht sind schon als Hooks ausgelagert (S-044); Standort darin über die Plattform-Schicht. Aufräumen des Speichers (D-106) für den nativen Speicher anpassen |
 
 ## 6. Store-Anforderungen
 
@@ -108,7 +108,7 @@ Schon heute gibt es einen Notnagel: Beim Beitreten übernimmt die App Name und S
 | --- | --- |
 | Apple Developer Program | 99 USD pro Jahr |
 | Google Play Console | 25 USD einmalig |
-| Eigene Domain | ca. 10–30 CHF pro Jahr |
+| Eigene Domain | vorhanden (cartontheroad.app, Hostfactory, D-006) |
 | Mac mit Xcode oder Cloud-Build (z. B. Codemagic, Ionic Appflow) | vorhandener Mac oder Gratis-/kleiner Tarif |
 
 ### Hürden
@@ -118,7 +118,7 @@ Schon heute gibt es einen Notnagel: Beim Beitreten übernimmt die App Name und S
 - **Datenschutzangaben:** Apple „Privacy Nutrition Labels“ und Google „Data Safety“ ausfüllen: Standort, Name, Gerätekennung, Listeninhalte. Die Datenschutzerklärung (S-034) muss bis dahin geprüft sein.
 - **Begründungstexte für Berechtigungen:** Standort („um den Supermarkt zu erkennen“), Hintergrund-Standort (streng geprüft), Kamera, Mitteilungen.
 - **Anmeldung:** Die anonyme Anmeldung ist erlaubt. Kommen später Konten dazu, verlangt Apple „Mit Apple anmelden“, sobald es andere Social Logins gibt.
-- **Konto-Löschung:** Apple verlangt, dass man Konto und Daten in der App löschen kann. Heute gibt es nur „Liste verlassen“ (D-036), das reicht nicht.
+- **Konto-Löschung:** Apple verlangt, dass man Konto und Daten in der App löschen kann. Heute gibt es „Liste verlassen“, „Liste löschen“ als einziges Mitglied (D-036) und „Mitglied entfernen“ (D-084), aber kein Löschen aller eigenen Daten auf einmal; das braucht eine Funktion in `schema.sql`, die Mitgliedschaften, eigene Rückmeldungen und das anonyme Konto entfernt.
 
 ## 7. Tests und Veröffentlichung
 
@@ -131,7 +131,7 @@ Schon heute gibt es einen Notnagel: Beim Beitreten übernimmt die App Name und S
 
 | Phase | Inhalt | Aufwand (Claude + Inhaber) |
 | --- | --- | --- |
-| 0. Vorbereitung | MVP-Test ausgewertet, Abläufe der Listenansicht ausgelagert (S-044), eigene Domain, Review (S-032), Datenschutz geprüft (S-034), **Datenbank-Sicherung eingeschaltet und Wiederherstellung geübt (Pflicht, D-050, S-035)** | 2–4 Tage |
+| 0. Vorbereitung | MVP-Test ausgewertet, Review (S-032), Datenschutz geprüft (S-034), **Datenbank-Sicherung eingeschaltet und Wiederherstellung geübt (Pflicht, D-050, S-035)**. Schon vorhanden: eigene Domain, Abläufe der Listenansicht als Hooks, Betriebsanleitung (`docs/betrieb.md`), Prüfung des Datenbank-Stands (D-107) | 1–3 Tage |
 | 1. Erste App | Capacitor, Plattform-Schicht, Pfad-Links und Universal/App Links, nativer Speicher, Standort, QR, Teilen, Icons | 1–2 Wochen |
 | 2. Store | Konten, Store-Texte, Datenschutzangaben, TestFlight, 14 Tage geschlossener Test bei Google | 2–3 Wochen, davon viel Warten |
 | 3. Mehrwert | Push über Supabase Edge Function, danach Geofencing, Widget | 1–3 Wochen |
@@ -147,7 +147,7 @@ Laufende Kosten danach: 99 USD pro Jahr (Apple) und Domain, dazu der Backend-Tar
 | Doppelter Betrieb (Web + 2 Apps) überfordert eine Person | Ein Code dank Capacitor, Live-Updates, Tests und Lint vor jedem Build |
 | Geofencing frisst Akku oder wirkt überwachend | Nur mit ausdrücklicher Zustimmung, nur aktive Listen, klar abschaltbar |
 | Supabase-Gratis-Tarif reicht nicht mehr (Pausieren, keine Backups) | Spätestens zum Store-Start Supabase Pro oder Alternative (F-014, S-035) |
-| Wörterbuch-Fehler fallen bei mehr Nutzern stärker auf | Muttersprachler-Prüfung (S-001) vor dem Store-Start, Community-Modul (D-027) einschalten |
+| Wörterbuch-Fehler fallen bei mehr Nutzern stärker auf | KI-Gegenprüfung des Wörterbuchs und Auswertung der Rückmeldungen (D-059, S-001, R-004) vor dem Store-Start, eventuell Community-Modul (D-027) einschalten |
 
 ## 10. Wann umsetzen? (Vorschlag zu F-006)
 
@@ -155,11 +155,14 @@ Die native App lohnt sich, sobald **alle** drei Punkte zutreffen:
 
 1. Der MVP-Test zeigt, dass Gruppen die Liste im Laden wirklich nutzen.
 2. Das Teilen auf dem iPhone (Links, getrennte Speicher) ist im Test eine der grössten Hürden, oder Testpersonen wünschen sich Mitteilungen bzw. die Supermarkt-Erkennung im Hintergrund.
-3. Phase 0 ist erledigt: Domain, aufgeteilter Code, geprüfter Datenschutz, laufende Datenbank-Sicherung.
+3. Phase 0 ist abgeschlossen: geprüfter Datenschutz, Review, laufende Datenbank-Sicherung.
 
-## 11. Offene Punkte für den Inhaber
+## 11. Nur iPhone zuerst?
 
-- Eigene Domain: cartontheroad.app o. ä. (F-005)?
+Möglich und günstiger im Ablauf: Bei Apple gibt es keine 14-tägige Testpflicht wie bei Google, TestFlight genügt. Der Code ist mit Capacitor derselbe, Android lässt sich später ohne Umbau nachziehen. Nachteil: Android-Nutzer in der Gruppe bleiben bei der Web-App, die dort aber besser funktioniert als auf dem iPhone (Links öffnen sich in der installierten Web-App, Installationsdialog vorhanden).
+
+## 12. Offene Punkte für den Inhaber
+
 - Privates Konto oder Organisations-Konto (D-U-N-S) bei Google und Apple?
 - Mac vorhanden, oder Cloud-Build?
 - Sollen Push-Mitteilungen und Geofencing Teil der ersten Version sein (empfohlen wegen Apple 4.2)?
