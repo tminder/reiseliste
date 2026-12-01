@@ -112,14 +112,14 @@ const ABOUT: Record<Lang, { title: string; description: string; sections: Sectio
           [
             'Gratis, ohne Werbung und ohne Tracking.',
             'Ohne Konto: Es braucht weder E-Mail-Adresse noch Passwort.',
-            'Die Begriffe kommen aus einem von Hand gepflegten Wörterbuch, nicht von einer KI.',
+            'Die Begriffe stehen in einem festen Wörterbuch; in der App übersetzt keine KI live.',
             'Noch in der Testphase: Es gibt Lücken und Fehler.',
           ],
         ],
       },
       {
         h: 'Rückmeldungen',
-        p: ['Stimmt eine Übersetzung nicht? In der App gibt es dafür „Begriff stimmt nicht?“ im Menü „…“ jedes Artikels. Einen persönlichen Support gibt es nicht.'],
+        p: ['Stimmt eine Übersetzung nicht? In der App gibt es dafür „Begriff stimmt nicht?“ im Menü „…“ eines Artikels, wenn die Liste für ein anderes Land ist. Einen persönlichen Support gibt es nicht.'],
       },
     ],
   },
@@ -144,14 +144,14 @@ const ABOUT: Record<Lang, { title: string; description: string; sections: Sectio
           [
             'Free, no ads and no tracking.',
             'No account: no email address or password needed.',
-            'The words come from a hand-maintained dictionary, not from AI.',
+            'The words come from a fixed dictionary; no AI translates live in the app.',
             'Still in testing: there are gaps and mistakes.',
           ],
         ],
       },
       {
         h: 'Feedback',
-        p: ['Is a translation wrong? In the app, use “Wrong term?” in the “…” menu of each item. There is no personal support.'],
+        p: ['Is a translation wrong? In the app, use “Wrong term?” in the “…” menu of an item when the list is for another country. There is no personal support.'],
       },
     ],
   },
