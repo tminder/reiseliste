@@ -45,6 +45,7 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding-top: 18px;
 }
 .brand {
@@ -70,6 +71,25 @@ header {
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 4px 12px;
+}
+.langs {
+  display: flex;
+  gap: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px;
+}
+.langs a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  padding: 4px 8px;
+}
+.langs a[aria-current='page'] {
+  color: var(--text);
+  font-weight: 600;
+  background: var(--line);
 }
 .hero {
   text-align: center;
@@ -199,4 +219,18 @@ main.text a:not(.cta) {
 }
 main.text .end {
   padding: 28px 0 40px;
+}
+.brand span {
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  header {
+    padding: 18px 14px 0;
+  }
+  .brand span {
+    font-size: 1.5rem;
+  }
+  .langs a {
+    padding: 4px 6px;
+  }
 }

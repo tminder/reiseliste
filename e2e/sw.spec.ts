@@ -14,9 +14,13 @@ test('nach dem Neuladen: sitemap.xml, robots.txt und Landingpage statt App', asy
     const res = await page.goto(path)
     expect(await res!.text(), path).toContain(text)
   }
-  await page.goto('/de/')
-  await expect(page.locator('body')).not.toContainText('Was brauchst du?')
-  await expect(page.locator('h1')).toBeVisible()
+  for (const lang of ['de', 'en', 'fr', 'it', 'es']) {
+    await page.goto(`/${lang}/`)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await expect(page.locator('body')).not.toContainText('Was brauchst du?')
+    await expect(page.locator('h1')).toBeVisible()
+    await expect(page.locator('.langs a[aria-current="page"]')).toHaveText(lang.toUpperCase())
+  }
   await page.goto('/datenschutz/')
   await expect(page.locator('h1')).toContainText('Datenschutz')
 })

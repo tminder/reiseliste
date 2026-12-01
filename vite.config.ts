@@ -71,8 +71,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2}'],
         // Startseiten /de/ und /en/ (D-090) nicht offline speichern und nicht durch die App ersetzen.
         // Ebenso Dateien mit Endung (sitemap.xml, robots.txt …): sonst öffnet der Service Worker dort die App.
-        globIgnores: ['de/**', 'en/**', 'landing/**', 'datenschutz/**', 'privacy/**', 'ueber/**', 'about/**'],
-        navigateFallbackDenylist: [/^\/(de|en|datenschutz|privacy|ueber|about)(\/|$)/, /\.[a-z0-9]+$/i],
+        globIgnores: ['de/**', 'en/**', 'fr/**', 'it/**', 'es/**', 'landing/**', 'datenschutz/**', 'privacy/**', 'ueber/**', 'about/**'],
+        navigateFallbackDenylist: [/^\/(de|en|fr|it|es|datenschutz|privacy|ueber|about)(\/|$)/, /\.[a-z0-9]+$/i],
         // Einmal angesehene Produktfotos bleiben offline verfügbar
         runtimeCaching: [
           {
