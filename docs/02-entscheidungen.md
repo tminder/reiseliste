@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-12-01 · Nur aktuell gültige Entscheidungen, nach Bereichen geordnet, innerhalb eines Bereichs nach Nummer. Format: Entscheidung · Begründung · Folgen. Die Nummern bleiben, auch wenn ein Eintrag den Bereich wechselt; Code und Commits verweisen darauf.
+Stand: 2026-12-03 · Nur aktuell gültige Entscheidungen, nach Bereichen geordnet, innerhalb eines Bereichs nach Nummer. Format: Entscheidung · Begründung · Folgen. Die Nummern bleiben, auch wenn ein Eintrag den Bereich wechselt; Code und Commits verweisen darauf.
 
 ## Übersicht
 
@@ -114,7 +114,7 @@ Stand: 2026-12-01 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 - D-023 · Datenschutzerklärung und Kontakt in der App
 - D-079 · Auffindbarkeit und Vorschau beim Teilen
-- D-090 · Startseiten in fünf Sprachen
+- D-090 · Startseiten in sechs Sprachen
 - D-091 · Feste Seiten für Datenschutz und „Über das Projekt“
 
 **Technik, Betrieb und Sicherheit** – Aufbau, Hosting, Tests, Sicherung, Überwachung
@@ -736,10 +736,10 @@ Stand: 2026-12-01 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Begründung:** Listen werden als Link per Messenger geteilt. Eine Vorschau mit Bild wirkt bei einer Einladung vertrauenswürdiger. Unter der Hauptadresse sieht Google nur das Startformular („Dein Name“), das ist kein gutes Suchergebnis.
 - **Folgen:** Alle Listen-Links zeigen dieselbe Vorschau. Der Listenname steht hinter dem # und ist für Messenger und Suchmaschinen unsichtbar, die Listen bleiben dadurch auch privat. Das Vorschaubild ist eine feste Datei: Ändern sich Logo oder Schriftzug, muss es neu erstellt werden. Kein Google-Code in der App; die Anmeldung bei der Google Search Console macht der Inhaber über einen TXT-Eintrag im DNS.
 
-### D-090 · Startseiten in fünf Sprachen
+### D-090 · Startseiten in sechs Sprachen
 
-- **Entscheidung:** Unter cartontheroad.app/de/, /en/, /fr/, /it/ und /es/ gibt es je eine feste Startseite ohne JavaScript: Überschrift „Die Einkaufsliste für die Reise“, der Satz mit „Milch“ und „leche“, Knopf „App öffnen“ (führt zu cartontheroad.app), drei Screenshots aus der echten App (Eintippen mit Vorschlägen, Liste im Laden, „Dem Personal zeigen“), dann kurz Teilen, Reiseziele und „ohne Werbung und Tracking“, unten Datenschutz und „Über das Projekt“ (für FR/IT/ES die englischen Seiten). Oben rechts eine Sprachwahl mit allen fünf Sprachen. Hell und dunkel nach Gerät. Für Google mit Sprachangaben (hreflang, Englisch als Standard) und in der Sitemap. Die App unter der Hauptadresse bleibt unverändert; der Service Worker speichert die Startseiten nicht und ersetzt weder sie noch Dateien mit Endung (`sitemap.xml`, `robots.txt`) durch die App.
-- **Begründung:** Für den Test mit Nutzern (F-012): Die erste Testperson verstand die App ohne Erklärung nicht. Eine Startseite erklärt in wenigen Sekunden, was die App macht, und prüft dabei die Botschaft für spätere Store-Einträge. Französisch, Italienisch und Spanisch, weil die Oberfläche diese Sprachen hat und sie die Zielgruppe in der Schweiz und die häufigsten Reiseländer abdecken. Weitere Sprachen nur, wenn die Oberfläche sie hat und Bedarf besteht.
+- **Entscheidung:** Unter cartontheroad.app/de/, /en/, /fr/, /it/, /es/ und /nl/ gibt es je eine feste Startseite ohne JavaScript: Überschrift „Die Einkaufsliste für die Reise“, der Satz mit „Milch“ und „leche“, Knopf „App öffnen“ (führt zu cartontheroad.app), drei Screenshots aus der echten App (Eintippen mit Vorschlägen, Liste im Laden, „Dem Personal zeigen“), dann kurz Teilen, Reiseziele und „ohne Werbung und Tracking“, unten Datenschutz und „Über das Projekt“ (für FR/IT/ES/NL die englischen Seiten). Oben eine Sprachwahl mit allen sechs Sprachen (auf schmalen Bildschirmen unter dem Namen). Hell und dunkel nach Gerät. Für Google mit Sprachangaben (hreflang, Englisch als Standard) und in der Sitemap. Die App unter der Hauptadresse bleibt unverändert; der Service Worker speichert die Startseiten nicht und ersetzt weder sie noch Dateien mit Endung (`sitemap.xml`, `robots.txt`) durch die App.
+- **Begründung:** Für den Test mit Nutzern (F-012): Die erste Testperson verstand die App ohne Erklärung nicht. Eine Startseite erklärt in wenigen Sekunden, was die App macht, und prüft dabei die Botschaft für spätere Store-Einträge. Französisch, Italienisch, Spanisch und Niederländisch, weil die Oberfläche diese Sprachen hat und sie die Zielgruppe in der Schweiz, die häufigsten Reiseländer und die reisefreudigen Niederlande abdecken. Weitere Sprachen nur, wenn die Oberfläche sie hat und Bedarf besteht.
 - **Folgen:** Testpersonen bekommen den Link in ihrer Sprache, z. B. cartontheroad.app/fr/. Die Screenshots (`public/landing/`) sind feste Bilder und müssen bei grösseren Änderungen der Oberfläche neu erstellt werden; sie zeigen nachgestellte Daten (Liste „Barcelona“ im Mercadona, für Spanisch „Roma“ im Conad, damit die Landessprache nicht der eigenen entspricht). Datenschutz und „Über das Projekt“ gibt es weiterhin nur auf Deutsch und Englisch. Texte nach dem Test überarbeiten.
 
 ### D-091 · Feste Seiten für Datenschutz und „Über das Projekt“

@@ -13,6 +13,7 @@ const SHOTS: Record<string, Cfg> = {
   fr: { profile: { name: 'Claire', lang: 'fr' }, trip: BARCELONA, typing: 'Cr', staff: /personnel/, items: [['500 g', 'Tomates', 'tomaten'], [null, 'Pain', 'brot'], ['2', 'Lait', 'milch'], ['6', 'Œufs', 'eier'], [null, 'Huile d’olive', 'olivenoel'], [null, 'Framboises surgelées', 'himbeeren'], [null, 'Eau', 'wasser']] },
   it: { profile: { name: 'Giulia', lang: 'it' }, trip: BARCELONA, typing: 'Pa', staff: /personale/, items: [['500 g', 'Pomodori', 'tomaten'], [null, 'Pane', 'brot'], ['2', 'Latte', 'milch'], ['6', 'Uova', 'eier'], [null, 'Olio d’oliva', 'olivenoel'], [null, 'Lamponi surgelati', 'himbeeren'], [null, 'Acqua', 'wasser']] },
   es: { profile: { name: 'Lucía', lang: 'es' }, trip: ROMA, typing: 'Le', staff: /personal/, items: [['500 g', 'Tomates', 'tomaten'], [null, 'Pan', 'brot'], ['2', 'Leche', 'milch'], ['6', 'Huevos', 'eier'], [null, 'Aceite de oliva', 'olivenoel'], [null, 'Frambuesas congeladas', 'himbeeren'], [null, 'Agua', 'wasser']] },
+  nl: { profile: { name: 'Sanne', lang: 'nl' }, trip: BARCELONA, typing: 'Ro', staff: /personeel/, items: [['500 g', 'Tomaten', 'tomaten'], [null, 'Brood', 'brot'], ['2', 'Melk', 'milch'], ['6', 'Eieren', 'eier'], [null, 'Olijfolie', 'olivenoel'], [null, 'Diepvries frambozen', 'himbeeren'], [null, 'Water', 'wasser']] },
 }
 
 for (const [lang, cfg] of Object.entries(SHOTS)) {
@@ -20,7 +21,7 @@ for (const [lang, cfg] of Object.entries(SHOTS)) {
     test.use({
       viewport: { width: 375, height: 640 },
       deviceScaleFactor: 1.5,
-      locale: { de: 'de-CH', en: 'en-GB', fr: 'fr-CH', it: 'it-CH', es: 'es-ES' }[lang],
+      locale: { de: 'de-CH', en: 'en-GB', fr: 'fr-CH', it: 'it-CH', es: 'es-ES', nl: 'nl-NL' }[lang],
       permissions: ['geolocation'],
       geolocation: { latitude: cfg.trip.lat, longitude: cfg.trip.lon, accuracy: 10 },
     })
@@ -60,7 +61,7 @@ for (const [lang, cfg] of Object.entries(SHOTS)) {
       await shot(2)
       await page.locator('.add input').fill('')
       await page.locator('body').click({ position: { x: 5, y: 630 } })
-      await page.locator('.item', { hasText: cfg.items[4][1] }).getByRole('button', { name: /^(Mehr|More|Plus|Altro|Más)$/ }).click()
+      await page.locator('.item', { hasText: cfg.items[4][1] }).getByRole('button', { name: /^(Mehr|More|Plus|Altro|Más|Meer)$/ }).click()
       await page.getByRole('menuitem', { name: cfg.staff }).click()
       await shot(3)
     })

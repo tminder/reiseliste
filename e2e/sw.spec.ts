@@ -14,7 +14,7 @@ test('nach dem Neuladen: sitemap.xml, robots.txt und Landingpage statt App', asy
     const res = await page.goto(path)
     expect(await res!.text(), path).toContain(text)
   }
-  for (const lang of ['de', 'en', 'fr', 'it', 'es']) {
+  for (const lang of ['de', 'en', 'fr', 'it', 'es', 'nl']) {
     await page.goto(`/${lang}/`)
     await expect(page.locator('html')).toHaveAttribute('lang', lang)
     await expect(page.locator('body')).not.toContainText('Was brauchst du?')
