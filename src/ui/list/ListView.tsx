@@ -7,6 +7,7 @@ import { categoryLabel, countryLabel, t } from '../../i18n'
 import { flash, reducedMotion, slideOut, useFlip } from '../../lib/motion'
 import { addQty, canAddQty } from '../../lib/qty'
 import { reportError } from '../../lib/errors'
+import { hardReload } from '../../lib/hardReload'
 import { sendFeedback } from '../../lib/feedback'
 import { findConcept, isLoaded, loadLanguages, nameIn, onLanguagesLoaded, splitQuantity } from '../../lib/translate'
 import { getChosenShopAt, getChosenShop, setChosenShop, shopTag, type Shop } from '../../lib/nearby'
@@ -65,6 +66,40 @@ function SyncBadge({ state, error }: { state: SyncState; error: string | null })
 }
 
 /** Wörterbuch-Sprachen nachladen; true, sobald die zwingend nötigen geladen sind (D-053) */
+/**
+ * Liste oder Wörterbuch noch nicht da (D-112). Dauert es über 8 Sekunden, „Neu laden“ anbieten und melden, worauf gewartet wird,
+ * damit hängende Fälle in der Fehlerliste sichtbar sind.
+ */
+function ListLoading({ waitingFor, notFound }: { waitingFor: 'list' | 'dictionary'; notFound: boolean }) {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSlow(true)
+      reportError('promise', `list loading stuck: ${waitingFor}, online ${navigator.onLine}`)
+    }, 8000)
+    return () => window.clearTimeout(timer)
+  }, [waitingFor])
+  const text = waitingFor === 'dictionary' ? t('listLoading') : notFound ? t('listNotFound') : supabase ? t('listLoading') : t('listNotOnDevice')
+  return (
+    <main className="page narrow">
+      <a href="#/" className="back">
+        <ArrowLeft size={18} /> {t('allLists')}
+      </a>
+      <div className="card">
+        {text}
+        {slow && !notFound && (waitingFor === 'dictionary' || supabase) && (
+          <p className="muted">
+            {t('loadingSlow')}{' '}
+            <button className="link" onClick={() => void hardReload()}>
+              {t('reloadApp')}
+            </button>
+          </p>
+        )}
+      </div>
+    </main>
+  )
+}
+
 function useLanguages(langs: Lang[], required: Lang[]): boolean {
   const [, bump] = useState(0)
   const [attempt, setAttempt] = useState(0)
@@ -255,16 +290,7 @@ export function ListView({ id, profile, onEditProfile }: { id: string; profile: 
   }
 
   if (!list || !langsReady) {
-    return (
-      <main className="page narrow">
-        <a href="#/" className="back">
-          <ArrowLeft size={18} /> {t('allLists')}
-        </a>
-        <div className="card">
-          {list ? t('listLoading') : store.notFound ? t('listNotFound') : supabase ? t('listLoading') : t('listNotOnDevice')}
-        </div>
-      </main>
-    )
+    return <ListLoading waitingFor={!list ? 'list' : 'dictionary'} notFound={store.notFound} />
   }
 
   const open = items.filter((i) => !i.checked)

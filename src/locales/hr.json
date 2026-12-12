@@ -56,6 +56,8 @@
   "allLists": "Svi popisi",
   "listNotFound": "Ovaj popis (više) ne postoji.",
   "listLoading": "Učitavanje popisa …",
+  "loadingSlow": "Ovo traje neuobičajeno dugo.",
+  "reloadApp": "Ponovno učitaj",
   "listNotOnDevice": "Ovaj popis nije spremljen na ovom uređaju.",
   "syncOffline": "Izvan mreže – promjene se spremaju i šalju čim ponovno budeš na mreži.",
   "syncLocal": "Samo na ovom uređaju – dijeljenje nije povezano.",

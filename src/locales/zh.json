@@ -56,6 +56,8 @@
   "allLists": "所有清單",
   "listNotFound": "這份清單不存在（了）。",
   "listLoading": "正在載入清單 …",
+  "loadingSlow": "時間比平常久。",
+  "reloadApp": "重新載入",
   "listNotOnDevice": "這份清單沒有存在這台裝置上。",
   "syncOffline": "離線 – 變更會先儲存，恢復連線後立即傳送。",
   "syncLocal": "只在這台裝置上 – 共用未連線。",

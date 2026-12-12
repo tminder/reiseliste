@@ -133,6 +133,7 @@ Stand: 2026-12-12 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-051 · Eigene Fehlerüberwachung über Supabase
 - D-052 · Automatische Tests vor jeder Veröffentlichung
 - D-106 · Gerätespeicher aufräumen
+- D-112 · Hängendes Laden: automatisch neu laden, sonst „Neu laden“ anbieten
 - D-107 · Datenbank-Stand wird geprüft, Mail bei Rückstand
 
 ---
@@ -840,6 +841,12 @@ Stand: 2026-12-12 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Begründung:** Der Speicher fasst je nach Browser nur etwa 5 MB. Nach vielen Reisen hätte ein voller Speicher das Speichern der Warteschlange still verhindert, offline gemachte Änderungen wären verloren gegangen.
 - **Folgen:** Nach dem Leeren im Notfall werden Fotos und Läden einmal neu geladen.
 
+
+### D-112 · Hängendes Laden: automatisch neu laden, sonst „Neu laden“ anbieten
+
+- **Entscheidung:** Fehlt beim Öffnen ein Teil der App (z. B. das Wörterbuch einer Sprache), weil das Gerät zwischen zwei Versionen steckt, lädt die App einmal hart neu (höchstens einmal pro Minute). Bleibt „Liste wird geladen …“ länger als 8 Sekunden stehen, erscheint darunter „Dauert ungewöhnlich lange. Neu laden“, und die App meldet in der Fehlerliste, ob sie auf die Liste oder das Wörterbuch wartet.
+- **Begründung:** Der Inhaber blieb nach mehreren Veröffentlichungen kurz hintereinander auf „Liste wird geladen …“ hängen. Safari merkt sich ein fehlgeschlagenes Nachladen, ein erneuter Versuch ohne Neuladen hilft nicht. Ohne Knopf bliebe nur, die App zu löschen.
+- **Folgen:** Die Ursache ist noch nicht sicher belegt; die Meldung in der Fehlerliste zeigt beim nächsten Mal, worauf gewartet wurde.
 ### D-107 · Datenbank-Stand wird geprüft, Mail bei Rückstand
 
 - **Entscheidung:** `supabase/schema.sql` trägt eine Versionsnummer (Kommentar `-- SCHEMA_VERSION n` und Funktion `schema_version()`), die bei jeder Änderung des Skripts erhöht wird; ein Test prüft, dass beide übereinstimmen. Der Workflow „Supabase wach halten“ vergleicht täglich und gleich nach jedem Push, der `schema.sql` ändert, die Nummer der Datenbank mit dem Skript. Weichen sie ab, schlägt er fehl, und GitHub schickt dem Inhaber eine Mail mit dem Link zum SQL-Editor.

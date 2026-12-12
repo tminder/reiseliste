@@ -7,7 +7,7 @@ import { loadUiLang } from './i18n'
 import { profileStore } from './lib/store'
 import { guessLang } from './ui/format'
 import { registerSW } from 'virtual:pwa-register'
-import { reloadIfOutdated } from './lib/hardReload'
+import { hardReload, reloadIfOutdated } from './lib/hardReload'
 import { installErrorReporting } from './lib/errors'
 import { tidyStorage } from './lib/storageCleanup'
 
@@ -24,6 +24,20 @@ if (new URLSearchParams(location.search).has('r')) {
 
 // Neue App-Versionen automatisch laden: Bei autoUpdate lädt die Seite neu, sobald eine neue Version bereitsteht.
 // Geprüft wird beim Start, jede Stunde und immer wenn die App wieder in den Vordergrund kommt.
+// Fehlt ein Teil der App (z. B. Wörterbuch einer Sprache), weil zwischen zwei Versionen gewechselt wurde: hart neu laden,
+// höchstens einmal pro Minute (D-112). Safari merkt sich fehlgeschlagene Module, ein erneuter Versuch ohne Neuladen hilft nicht.
+window.addEventListener('vite:preloadError', (e) => {
+  try {
+    const last = Number(sessionStorage.getItem('rl:preloadReload') ?? 0)
+    if (Date.now() - last < 60_000) return
+    sessionStorage.setItem('rl:preloadReload', String(Date.now()))
+  } catch {
+    /* ohne sessionStorage trotzdem versuchen */
+  }
+  e.preventDefault()
+  void hardReload()
+})
+
 registerSW({
   immediate: true,
   onRegisteredSW(_url, registration) {

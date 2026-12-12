@@ -56,6 +56,8 @@
   "allLists": "Toutes les listes",
   "listNotFound": "Cette liste n’existe pas (plus).",
   "listLoading": "Chargement de la liste …",
+  "loadingSlow": "Cela prend inhabituellement longtemps.",
+  "reloadApp": "Recharger",
   "listNotOnDevice": "Cette liste n’est pas enregistrée sur cet appareil.",
   "syncOffline": "Hors ligne – les modifications sont enregistrées et envoyées dès que tu es de nouveau en ligne.",
   "syncLocal": "Uniquement sur cet appareil – le partage n’est pas connecté.",

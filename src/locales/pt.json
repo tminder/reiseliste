@@ -56,6 +56,8 @@
   "allLists": "Todas as listas",
   "listNotFound": "Esta lista não existe (mais).",
   "listLoading": "A carregar a lista …",
+  "loadingSlow": "Está a demorar mais do que o normal.",
+  "reloadApp": "Recarregar",
   "listNotOnDevice": "Esta lista não está guardada neste dispositivo.",
   "syncOffline": "Offline – as alterações são guardadas e enviadas assim que voltares a estar online.",
   "syncLocal": "Só neste dispositivo – a partilha não está ligada.",

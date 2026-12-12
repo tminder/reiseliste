@@ -56,6 +56,8 @@
   "allLists": "Tất cả danh sách",
   "listNotFound": "Danh sách này không (còn) tồn tại.",
   "listLoading": "Đang tải danh sách …",
+  "loadingSlow": "Việc này lâu hơn bình thường.",
+  "reloadApp": "Tải lại",
   "listNotOnDevice": "Danh sách này không được lưu trên thiết bị này.",
   "syncOffline": "Ngoại tuyến – thay đổi được lưu và gửi ngay khi bạn trực tuyến trở lại.",
   "syncLocal": "Chỉ trên thiết bị này – chia sẻ chưa được kết nối.",

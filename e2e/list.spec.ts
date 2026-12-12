@@ -480,3 +480,15 @@ test('Artikel über das Menü „…“ bearbeiten, mit Rückgängig (D-111)', a
   await expect(row).toContainText('Milch')
   await expect(row.locator('.qty')).toHaveText('3x')
 })
+
+test('Hängt das Laden, „Neu laden“ anbieten (D-112)', async ({ page, problems }) => {
+  await seed(page, [item(1, 'Milch', 'milch')])
+  // Wörterbuch der Landessprache fehlt (wie nach einem Versionswechsel)
+  await page.route(/\/assets\/es-[A-Za-z0-9_-]+\.js$/, (r) => r.abort())
+  await page.clock.install()
+  await page.goto(`/#/l/${LIST}`)
+  await expect(page.getByText('Liste wird geladen …')).toBeVisible()
+  await page.clock.runFor(9000)
+  await expect(page.getByRole('button', { name: 'Neu laden' })).toBeVisible()
+  problems.length = 0 // Fehlermeldungen sind hier erwartet
+})
