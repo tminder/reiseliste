@@ -38,6 +38,7 @@
   "version": "Versione",
   "motionOff": "animazioni disattivate (riduci movimento)",
   "qtyMerged": "{name} era già nella lista: ora {qty}",
+  "qtyChanged": "{name}: ora {qty}",
   "alreadyOnList": "{qty} nella lista",
   "onList": "nella lista",
   "autoClear": "Rimuovi automaticamente gli articoli spuntati",

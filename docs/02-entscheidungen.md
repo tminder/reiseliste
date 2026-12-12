@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-12-03 · Nur aktuell gültige Entscheidungen, nach Bereichen geordnet, innerhalb eines Bereichs nach Nummer. Format: Entscheidung · Begründung · Folgen. Die Nummern bleiben, auch wenn ein Eintrag den Bereich wechselt; Code und Commits verweisen darauf.
+Stand: 2026-12-12 · Nur aktuell gültige Entscheidungen, nach Bereichen geordnet, innerhalb eines Bereichs nach Nummer. Format: Entscheidung · Begründung · Folgen. Die Nummern bleiben, auch wenn ein Eintrag den Bereich wechselt; Code und Commits verweisen darauf.
 
 ## Übersicht
 
@@ -54,7 +54,7 @@ Stand: 2026-12-03 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-028 · Beim Öffnen direkt zur zuletzt geöffneten Liste
 - D-030 · Nach dem Einkauf: Erledigte entfernen, schon Gekauftes wieder hinzufügen
 - D-031 · Wer holt was: „Ich hole das“
-- D-042 · „Rückgängig“ nach dem Löschen statt Swipen
+- D-042 · „Rückgängig“ nach dem Löschen, Löschen ohne Swipen
 - D-043 · Erledigte automatisch entfernen: nach dem Ladenbesuch oder nach 1 Tag
 - D-044 · Weiche Übergänge bei Statuswechseln
 - D-045 · Gleiche Artikel nur bei gleicher Einheit zusammenzählen
@@ -71,6 +71,7 @@ Stand: 2026-12-03 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-085 · Offene Artikel über das Menü „…“ löschen
 - D-097 · Namen bei Artikeln ausschaltbar
 - D-109 · Kopf der Liste knapp: eine Angabe neben dem Laden, Fortschritt erst ab dem ersten Haken
+- D-110 · Menge per Wischen ändern (Test)
 
 **Im Laden** – Ladensuche, Öffnungszeiten, Fotos, Zeigen-Karte, Umrechnen
 
@@ -397,11 +398,11 @@ Stand: 2026-12-03 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Begründung:** Verhindert Doppelkäufe, wenn sich die Gruppe im Laden aufteilt. Hauptnutzen einer geteilten Liste.
 - **Folgen:** `supabase/schema.sql` muss erneut ausgeführt werden (neue Spalte). Bis dahin schlägt nur das Speichern eines „Ich hole das“ fehl, alle anderen Änderungen werden weiter synchronisiert, weil `claimed_by` nur mitgeschickt wird, wenn es gesetzt ist. Der Name wird in der Datenschutzerklärung erwähnt.
 
-### D-042 · „Rückgängig“ nach dem Löschen statt Swipen
+### D-042 · „Rückgängig“ nach dem Löschen, Löschen ohne Swipen
 
-- **Entscheidung:** Nach dem Löschen eines Artikels (✕) oder nach „Erledigte entfernen“ erscheint unten 5 Sekunden lang „„Milch“ gelöscht · Rückgängig“ bzw. „2 Artikel entfernt · Rückgängig“. „Rückgängig“ stellt die Artikel mit Menge, Autor und Status wieder her. Gelöscht wird bei abgehakten Artikeln über das sichtbare ✕, bei offenen über „Löschen“ im Menü „…“ (D-085). Swipen gibt es vorerst nicht.
+- **Entscheidung:** Nach dem Löschen eines Artikels (✕) oder nach „Erledigte entfernen“ erscheint unten 5 Sekunden lang „„Milch“ gelöscht · Rückgängig“ bzw. „2 Artikel entfernt · Rückgängig“. „Rückgängig“ stellt die Artikel mit Menge, Autor und Status wieder her. Gelöscht wird bei abgehakten Artikeln über das sichtbare ✕, bei offenen über „Löschen“ im Menü „…“ (D-085). Löschen per Swipen gibt es nicht; Wischen ändert als Test die Menge (D-110).
 - **Begründung:** Empfehlung von Claude, vom Inhaber bestätigt. Testpersonen sollen die App ohne Erklärung bedienen können, ein sichtbares ✕ ist dafür besser als eine versteckte Wischgeste. Das grössere Problem war, dass versehentlich Gelöschtes weg war.
-- **Folgen:** Ob die Zeilen ohne Swipen zu voll wirken, zeigt der Test mit Testpersonen. Swipen liesse sich dann mit wenig Aufwand ergänzen, das Rückgängig ist schon da.
+- **Folgen:** Ob die Zeilen ohne Swipen zu voll wirken, zeigt der Test mit Testpersonen.
 
 ### D-043 · Erledigte automatisch entfernen: nach dem Ladenbesuch oder nach 1 Tag
 
@@ -519,6 +520,12 @@ Stand: 2026-12-03 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** Neben dem Ladennamen steht in der Ladenzeile nur eine Angabe: „· geschlossen“, sonst „· schliesst 20:00“ (weniger als eine Stunde vor Ladenschluss, D-099), sonst beim Vorschlag die Distanz. Die Zeile „2 offen · 0 erledigt“ unter dem Eingabefeld entfällt; erst wenn etwas abgehakt ist, steht dort „1 von 2 erledigt“.
 - **Begründung:** Rückmeldung des Inhabers zum Layout: Mit Distanz und Schliesszeit wurde der Name gekürzt („Coop Zürich Wip…“), genau der Teil, der die Filiale unterscheidet. Die Zählung offener Artikel sagt nichts, was man nicht sieht.
 - **Folgen:** Die Distanz steht in der Ladenauswahl; bei einem Laden, der bald schliesst, sieht man sie in der Zeile nicht.
+
+### D-110 · Menge per Wischen ändern (Test)
+
+- **Entscheidung:** Wischen auf einem offenen Artikel nach rechts erhöht die Menge um einen Schritt, nach links verringert es sie. Ab etwa 60 px zeigt die Mengenangabe hervorgehoben den neuen Wert, beim Loslassen gilt er, unten erscheint „Milch: jetzt 3x · Rückgängig“. Schritte: Stück und Packungen 1, Gramm und Milliliter 50 (unter 250), 100 (unter 1000), sonst 250; die Einheit bleibt. 1 Stück wird wieder „ohne Menge“, weiter nach unten geht es nicht. Senkrecht scrollt die Liste, an den Bildschirmrändern (Zurück-Geste von iOS) und auf Knöpfen reagiert das Wischen nicht, nach dem Wischen wird nicht abgehakt. Abschaltbar über `FEATURES.swipeQty`.
+- **Begründung:** Wunsch des Inhabers, ausdrücklich als Test. Claude hatte einen sichtbaren Weg empfohlen, weil eine Wischgeste ohne Erklärung kaum gefunden wird (wie bei D-042); dieser Weg ist „Bearbeiten“ im Menü „…“.
+- **Folgen:** Auswerten mit Testpersonen: Finden sie die Geste, ändert jemand versehentlich die Menge? Danach behalten oder `FEATURES.swipeQty` ausschalten und den Code entfernen. Gesten lassen sich in den Oberflächen-Tests nur mit der Maus nachstellen, auf echten Geräten nicht geprüft (S-061).
 
 ---
 

@@ -38,6 +38,7 @@
   "version": "Verzija",
   "motionOff": "animacije isključene (smanji pokrete)",
   "qtyMerged": "{name} je već bio na popisu: sada {qty}",
+  "qtyChanged": "{name}: sada {qty}",
   "alreadyOnList": "{qty} na popisu",
   "onList": "na popisu",
   "autoClear": "Automatski ukloni označene artikle",

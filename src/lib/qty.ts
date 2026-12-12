@@ -49,3 +49,25 @@ export function addQty(a: string | null, b: string | null): string | null {
   if (pa && pb && pa.unit === pb.unit) return format({ n: pa.n + pb.n, unit: pa.unit })
   return null
 }
+
+/** Schrittweite fürs Wischen (D-110): Stück und Packungen 1, Gramm und Milliliter je nach Grösse */
+function stepOf(p: Parsed, dir: 1 | -1): number {
+  if (p.unit !== 'g' && p.unit !== 'ml') return 1
+  // Nach unten zählt die Grösse nach dem Schritt: 1 kg − 250 g = 750 g, 750 g − 100 g = 650 g
+  const n = dir === 1 ? p.n : p.n - 1
+  return n < 250 ? 50 : n < 1000 ? 100 : 250
+}
+
+/**
+ * Menge um einen Schritt erhöhen (dir 1) oder verringern (dir −1), Einheit bleibt (D-110).
+ * Ohne Menge zählt als 1 Stück; 1 Stück wird wieder „ohne Menge“ (null).
+ * undefined = geht nicht (unter 1 Stück bzw. 0, oder Menge nicht lesbar wie „etwas“).
+ */
+export function stepQty(q: string | null, dir: 1 | -1): string | null | undefined {
+  const p = parse(q)
+  if (!p) return undefined
+  const n = Math.round((p.n + dir * stepOf(p, dir)) * 100) / 100
+  if (n <= 0 || (p.unit !== 'g' && p.unit !== 'ml' && n < 1)) return undefined
+  if (p.unit === '' && n === 1) return null
+  return format({ n, unit: p.unit })
+}

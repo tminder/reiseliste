@@ -38,6 +38,7 @@
   "version": "Versión",
   "motionOff": "animaciones desactivadas (reducir movimiento)",
   "qtyMerged": "{name} ya estaba en la lista: ahora {qty}",
+  "qtyChanged": "{name}: ahora {qty}",
   "alreadyOnList": "{qty} en la lista",
   "onList": "en la lista",
   "autoClear": "Quitar marcados automáticamente",

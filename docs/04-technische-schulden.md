@@ -2,7 +2,7 @@
 
 Priorität: **hoch**: vor dem Test mit echten Nutzern beheben · **mittel**: vor einem öffentlichen Start · **niedrig**: wenn es stört
 
-Stand: 2026-12-01 · Nur Schulden, die aktuell im Code bestehen.
+Stand: 2026-12-12 · Nur Schulden, die aktuell im Code bestehen.
 
 | ID | Schuld | Auswirkung | Lösungsidee | Prio |
 | --- | --- | --- | --- | --- |
@@ -37,3 +37,4 @@ Stand: 2026-12-01 · Nur Schulden, die aktuell im Code bestehen.
 | S-056 | Die Entscheidungen der Ladenanzeige sind reine Funktionen mit Unit-Tests (`src/lib/shopRules.ts`: Vorschlag, Wahl verwerfen, „Im Laden“, neu suchen). Wann geprüft wird (Öffnen, Rückkehr in die App, alle 2 Minuten, Einkaufsbeginn, Countdown), steckt aber weiterhin in mehreren Effekten von `src/ui/list/ShopBar.tsx` und ist nur über Oberflächentests mit nachgebildeten Antworten geprüft. | Änderungen an den Auslösern können zu viele Suchen oder fehlende Prüfungen bewirken, die erst unterwegs auffallen. | Die Auslöser in einen Hook (`useShopChecks`) zusammenziehen und mit nachgebildeter Uhr testen. | niedrig |
 | S-057 | Wissen steckt in Listen im Code, die von Hand gepflegt werden: Ketten-Namen (D-100), Merkmal-Wörter in 11 Sprachen (D-098), Abteilungsreihenfolge (S-009). Fehltreffer der Merkmal-Wörter gegen alle Wörterbuch-Namen prüft ein Test, Tippfehler deckt die unscharfe Suche ab (D-105). | Fehlende Ketten fallen erst auf, wenn jemand sie meldet. | Beim Auswerten der Rückmeldungen (R-004) auch fehlende Ketten und Merkmal-Wörter ergänzen. | niedrig |
 | S-058 | Alle Stile stehen in einer Datei (`src/index.css`, rund 1510 Zeilen) mit vielen nachträglichen Ausnahmen (`:has(…)`, negative Ränder). | Änderungen am Aussehen wirken leicht an unerwarteten Stellen. | Stile nach Bereichen aufteilen (Liste, Laden, Startseite, Blätter). | niedrig |
+| S-061 | Wischen für die Menge (D-110) ist nur mit Maus-Gesten in Playwright getestet, nicht auf echten Touch-Geräten (iPhone, Android). | Ruckeln, versehentliches Abhaken oder Konflikte mit Scrollen und der Zurück-Geste fallen erst bei Testpersonen auf. | Beim nächsten Gerätetest (R-003) gezielt wischen: kurz, schräg, am Rand, beim Scrollen. | niedrig |

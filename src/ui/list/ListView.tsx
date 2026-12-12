@@ -98,6 +98,9 @@ export function ListView({ id, profile, onEditProfile }: { id: string; profile: 
     setUndo({ label, actions })
     undoTimer.current = window.setTimeout(() => setUndo(null), 5000)
   }
+  // Menge per Wischen geändert (D-110): kurz bestätigen, mit Rückgängig
+  const onQtyChanged = (itemId: string, name: string, before: string | null, after: string | null) =>
+    showBar(t('qtyChanged', { name, qty: formatQty(after ?? '1') }), [{ label: t('undo'), run: () => void store.updateItem(itemId, { qty: before }) }])
   const showUndo = (ids: string[], label: string) => showBar(label, [{ label: t('undo'), run: () => void store.restore(ids) }])
   useEffect(() => () => window.clearTimeout(undoTimer.current), [])
 
@@ -548,7 +551,7 @@ export function ListView({ id, profile, onEditProfile }: { id: string; profile: 
           <section key={cat} className="group">
             <h3 data-flip={cat}>{cat === 'sonstiges' ? t('other') : categoryLabel(cat)}</h3>
             {groups.get(cat)!.map((item) => (
-              <ItemRow key={item.id} item={item} store={store} target={target} region={region} country={list.country} shopTag={photoShop ? shopTag(photoShop) : undefined} shopName={photoShop?.brand ?? photoShop?.name} viewer={profile.lang} viewerRegion={profile.region} me={profile.name} canClaim={sole === false} showAuthor={showAuthors} abroad={abroad} onDeleted={(ids, name) => showUndo(ids, t('deletedOne', { name }))} onLocalChange={markLocal} onChecked={onChecked} />
+              <ItemRow key={item.id} item={item} store={store} target={target} region={region} country={list.country} shopTag={photoShop ? shopTag(photoShop) : undefined} shopName={photoShop?.brand ?? photoShop?.name} viewer={profile.lang} viewerRegion={profile.region} me={profile.name} canClaim={sole === false} showAuthor={showAuthors} abroad={abroad} onDeleted={(ids, name) => showUndo(ids, t('deletedOne', { name }))} onLocalChange={markLocal} onChecked={onChecked} onQtyChanged={onQtyChanged} />
             ))}
           </section>
         ))}
@@ -569,7 +572,7 @@ export function ListView({ id, profile, onEditProfile }: { id: string; profile: 
             </button>
           </h3>
           {done.map((item) => (
-            <ItemRow key={item.id} item={item} store={store} target={target} region={region} country={list.country} shopTag={photoShop ? shopTag(photoShop) : undefined} shopName={photoShop?.brand ?? photoShop?.name} viewer={profile.lang} viewerRegion={profile.region} me={profile.name} canClaim={sole === false} showAuthor={showAuthors} abroad={abroad} onDeleted={(ids, name) => showUndo(ids, t('deletedOne', { name }))} onLocalChange={markLocal} onChecked={onChecked} />
+            <ItemRow key={item.id} item={item} store={store} target={target} region={region} country={list.country} shopTag={photoShop ? shopTag(photoShop) : undefined} shopName={photoShop?.brand ?? photoShop?.name} viewer={profile.lang} viewerRegion={profile.region} me={profile.name} canClaim={sole === false} showAuthor={showAuthors} abroad={abroad} onDeleted={(ids, name) => showUndo(ids, t('deletedOne', { name }))} onLocalChange={markLocal} onChecked={onChecked} onQtyChanged={onQtyChanged} />
           ))}
         </section>
       )}

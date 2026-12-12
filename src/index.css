@@ -1511,3 +1511,17 @@ a.button {
 .shop-hours-long .hours-closed {
   color: var(--warn);
 }
+
+/* Menge per Wischen (D-110): senkrecht scrollt der Browser, waagrecht übernimmt die App */
+.item.swipeable {
+  touch-action: pan-y;
+}
+.item .qty.preview {
+  background: var(--accent);
+  color: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  .item .qty.preview {
+    color: #052e16;
+  }
+}

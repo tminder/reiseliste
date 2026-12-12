@@ -12,6 +12,7 @@ import { hasPhotos } from '../../lib/photos'
 import { ListStore, supabase, type Item } from '../../lib/store'
 import { sendFeedback, type Feedback } from '../../lib/feedback'
 import { formatQty } from '../format'
+import { stepQty } from '../../lib/qty'
 import { loadRomanization, romanize } from '../../lib/romanize'
 import { attributesFor, splitAttributes } from '../../lib/attributes'
 import { speak, speechTag, useVoice } from '../../lib/speech'
@@ -35,6 +36,7 @@ export function ItemRow({
   onDeleted,
   onLocalChange,
   onChecked,
+  onQtyChanged,
 }: {
   item: Item
   store: ListStore
@@ -61,6 +63,8 @@ export function ItemRow({
   onLocalChange: (id: string) => void
   /** Nach dem Abhaken (nicht beim Wieder-Öffnen), Beginn des Einkaufs (D-055) */
   onChecked?: () => void
+  /** Menge per Wischen geändert (D-110), für „Rückgängig“ */
+  onQtyChanged?: (id: string, name: string, before: string | null, after: string | null) => void
 }) {
   const [editing, setEditing] = useState(false)
   const [showCard, setShowCard] = useState(false)
@@ -166,16 +170,89 @@ export function ItemRow({
     })
   }
 
+  // Menge per Wischen ändern (D-110, Test): rechts +1 Schritt, links −1. Ab 60 px zeigt die Menge den neuen Wert,
+  // beim Loslassen gilt er. Nur waagrecht; senkrecht scrollt die Liste. Nicht am Bildschirmrand (Zurück-Geste von iOS).
+  const [preview, setPreview] = useState<{ qty: string | null } | null>(null)
+  const swipe = useRef<{ x: number; y: number; id: number; dir: 0 | 1 | -1; horizontal: boolean; moved: boolean } | null>(null)
+  const swiped = useRef(false)
+  const canSwipe = FEATURES.swipeQty && !item.checked && pending === null
+  const SWIPE_AT = 60
+  const setShift = (px: number, animate: boolean) => {
+    const el = rowRef.current
+    if (!el) return
+    el.style.transition = animate && !reducedMotion() ? 'transform 0.2s ease' : 'none'
+    el.style.transform = px ? `translateX(${px}px)` : ''
+  }
+  const swipeHandlers = canSwipe
+    ? {
+        onPointerDown: (e: React.PointerEvent) => {
+          if ((e.target as HTMLElement).closest('button, a, input, textarea, select, form, .menu, .menu-backdrop, .showcard')) return
+          if (e.clientX < 24 || e.clientX > window.innerWidth - 24) return
+          swipe.current = { x: e.clientX, y: e.clientY, id: e.pointerId, dir: 0, horizontal: false, moved: false }
+        },
+        onPointerMove: (e: React.PointerEvent) => {
+          const s = swipe.current
+          if (!s || s.id !== e.pointerId) return
+          const dx = e.clientX - s.x
+          const dy = e.clientY - s.y
+          if (!s.horizontal) {
+            if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+              swipe.current = null
+              return
+            }
+            if (Math.abs(dx) < 10 || Math.abs(dx) < 1.5 * Math.abs(dy)) return
+            s.horizontal = true
+            rowRef.current?.setPointerCapture?.(e.pointerId)
+          }
+          const dir: 0 | 1 | -1 = Math.abs(dx) >= SWIPE_AT ? (dx > 0 ? 1 : -1) : 0
+          const next = dir ? stepQty(qty, dir) : undefined
+          // Geht es nicht weiter (z. B. unter 1), gibt die Zeile nur wenig nach
+          const limit = dir && next === undefined ? 24 : 90
+          setShift(Math.max(-limit, Math.min(limit, dx * 0.6)), false)
+          if (dir !== s.dir) {
+            s.dir = dir
+            setPreview(dir && next !== undefined ? { qty: next } : null)
+            if (dir && next !== undefined) navigator.vibrate?.(8)
+          }
+        },
+        onPointerUp: (e: React.PointerEvent) => {
+          const s = swipe.current
+          swipe.current = null
+          if (!s || s.id !== e.pointerId || !s.horizontal) return
+          swiped.current = true
+          setShift(0, true)
+          setPreview(null)
+          const next = s.dir ? stepQty(qty, s.dir) : undefined
+          if (next === undefined) return
+          onLocalChange(item.id)
+          void store.updateItem(item.id, { qty: next })
+          onQtyChanged?.(item.id, own, qty, next)
+        },
+        onPointerCancel: () => {
+          swipe.current = null
+          setShift(0, true)
+          setPreview(null)
+        },
+      }
+    : {}
+  const shownQty = preview ? preview.qty : qty
+
   return (
     <div
       ref={rowRef}
+      {...swipeHandlers}
       data-item-id={item.id}
       data-item-key={dupKey(item)}
       data-stamp={stamp}
-      className={`item tappable ${shownChecked ? 'checked' : ''} ${pending !== null ? 'just-toggled' : ''}`}
+      className={`item tappable ${canSwipe ? 'swipeable' : ''} ${shownChecked ? 'checked' : ''} ${pending !== null ? 'just-toggled' : ''}`}
       // Die ganze Karte hakt ab (D-073); Knöpfe, Fotos, Eingaben und Menü behalten ihre eigene Funktion
       onClick={(e) => {
         if ((e.target as HTMLElement).closest('button, a, input, textarea, select, form, .item-wide, .hint, .menu, .menu-backdrop, .showcard')) return
+        // Nach dem Wischen nicht auch noch abhaken
+        if (swiped.current) {
+          swiped.current = false
+          return
+        }
         toggle()
       }}
     >
@@ -184,7 +261,8 @@ export function ItemRow({
       </button>
       <div className="body">
         <div className="main">
-          {qty && <span className="qty">{formatQty(qty)}</span>}
+          {shownQty && <span className={preview ? 'qty preview' : 'qty'}>{formatQty(shownQty)}</span>}
+          {preview && !shownQty && <span className="qty preview">1</span>}
           <span className="txt">{own}</span>
           {/* Beim eigenen Begriff nur das Symbol, der Text steht in der Übersetzung darunter (D-098) */}
           {ownAttrs.map((a) =>

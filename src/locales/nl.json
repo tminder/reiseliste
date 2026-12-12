@@ -38,6 +38,7 @@
   "version": "Versie",
   "motionOff": "animaties uit (beweging beperken)",
   "qtyMerged": "{name} stond al op de lijst: nu {qty}",
+  "qtyChanged": "{name}: nu {qty}",
   "alreadyOnList": "{qty} op de lijst",
   "onList": "op de lijst",
   "autoClear": "Afgevinkte automatisch verwijderen",

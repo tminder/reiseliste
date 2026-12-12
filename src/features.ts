@@ -9,4 +9,9 @@ export const FEATURES = {
    * Code: src/features/community.ts · Datenbank: term_suggestions · Export: .github/workflows/export-suggestions.yml
    */
   community: false,
+  /**
+   * Test (D-110): Menge per Wischen ändern, rechts mehr, links weniger. Sendet keine zusätzlichen Daten.
+   * Code: src/ui/list/ItemRow.tsx (swipeHandlers), src/lib/qty.ts (stepQty)
+   */
+  swipeQty: true,
 } as const

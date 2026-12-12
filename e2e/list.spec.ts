@@ -414,3 +414,35 @@ test('Sprache beim Einrichten wechselt die Oberfläche sofort (D-022)', async ({
   await page.locator('select').first().selectOption({ label: 'Français' })
   await expect(page.getByRole('button', { name: /C’est parti/ })).toBeVisible()
 })
+
+test('Menge per Wischen ändern, mit Rückgängig (D-110)', async ({ page, problems }) => {
+  void problems
+  await seed(page, [item(1, 'Milch', 'milch', '2'), item(2, 'Brot', 'brot')])
+  await page.goto(`/#/l/${LIST}`)
+  const milk = page.locator('.item', { hasText: 'Milch' })
+  const swipe = async (dx: number) => {
+    const box = (await milk.boundingBox())!
+    const y = box.y + box.height / 2
+    const x = box.x + box.width / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    for (let i = 1; i <= 8; i++) await page.mouse.move(x + (dx * i) / 8, y)
+    await page.mouse.up()
+  }
+  await swipe(120)
+  await expect(milk.locator('.qty')).toHaveText('3x')
+  await expect(page.getByText('Milch: jetzt 3x')).toBeVisible()
+  // Wischen hakt nicht ab
+  await expect(milk).not.toHaveClass(/checked/)
+  await swipe(-120)
+  await swipe(-120)
+  await expect(milk.locator('.qty')).toHaveCount(0) // 1 Stück = ohne Menge
+  await page.getByRole('button', { name: 'Rückgängig' }).click()
+  await expect(milk.locator('.qty')).toHaveText('2x')
+  // Kurzer Wisch ändert nichts
+  await swipe(30)
+  await expect(milk.locator('.qty')).toHaveText('2x')
+  // Tippen hakt weiterhin ab
+  await page.locator('.item', { hasText: 'Brot' }).locator('.txt').click()
+  await expect(page.locator('.item.checked', { hasText: 'Brot' })).toHaveCount(1)
+})
