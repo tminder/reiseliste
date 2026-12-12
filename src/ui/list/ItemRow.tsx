@@ -225,11 +225,12 @@ export function ItemRow({
             s.horizontal = true
             rowRef.current?.setPointerCapture?.(e.pointerId)
           }
-          const dir: 0 | 1 | -1 = Math.abs(dx) >= SWIPE_AT ? (dx > 0 ? 1 : -1) : 0
+          // Geht es in diese Richtung nicht weiter (z. B. unter 1 Stück), gibt die Zeile von Anfang an nur wenig und gleichmässig nach
+          const blocked = stepQty(qty, dx > 0 ? 1 : -1) === undefined
+          const dir: 0 | 1 | -1 = !blocked && Math.abs(dx) >= SWIPE_AT ? (dx > 0 ? 1 : -1) : 0
           const next = dir ? stepQty(qty, dir) : undefined
-          // Geht es nicht weiter (z. B. unter 1), gibt die Zeile nur wenig nach
-          const limit = dir && next === undefined ? 24 : 90
-          setShift(Math.max(-limit, Math.min(limit, dx * 0.6)), false)
+          const shift = blocked ? Math.sign(dx) * Math.min(16, Math.abs(dx) * 0.15) : Math.max(-90, Math.min(90, dx * 0.6))
+          setShift(shift, false)
           if (dir !== s.dir) {
             s.dir = dir
             setPreview(dir && next !== undefined ? { qty: next } : null)
@@ -283,7 +284,7 @@ export function ItemRow({
       <div className="body">
         <div className="main">
           {shownQty && <span className={preview ? 'qty preview' : 'qty'}>{formatQty(shownQty)}</span>}
-          {preview && !shownQty && <span className="qty preview">1</span>}
+          {preview && !shownQty && <span className="qty preview">{formatQty('1')}</span>}
           <span className="txt">{own}</span>
           {/* Beim eigenen Begriff nur das Symbol, der Text steht in der Übersetzung darunter (D-098) */}
           {ownAttrs.map((a) =>

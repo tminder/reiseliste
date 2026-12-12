@@ -435,8 +435,14 @@ test('Menge per Wischen ändern, mit Rückgängig (D-110)', async ({ page, probl
   // Wischen hakt nicht ab
   await expect(milk).not.toHaveClass(/checked/)
   await swipe(-120)
-  await swipe(-120)
-  await expect(milk.locator('.qty')).toHaveCount(0) // 1 Stück = ohne Menge
+  // Während des Wischens zeigt die Vorschau „1x“, danach ohne Menge (1 Stück)
+  const box = (await milk.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + box.width / 2 - 15 * i, box.y + box.height / 2)
+  await expect(milk.locator('.qty.preview')).toHaveText('1x')
+  await page.mouse.up()
+  await expect(milk.locator('.qty')).toHaveCount(0)
   await page.getByRole('button', { name: 'Rückgängig' }).click()
   await expect(milk.locator('.qty')).toHaveText('2x')
   // Kurzer Wisch ändert nichts
