@@ -1,13 +1,13 @@
 // Ein Artikel der Liste: Name, Landesbegriff, Menge, Abhaken, Fotos, Tipp und Zeigen-Karte (D-032)
 import { useEffect, useRef, useState } from 'react'
-import { Camera, Check, Hand, Lightbulb, MoreHorizontal, Presentation, ThumbsDown, X, Trash2, Volume2 } from 'lucide-react'
+import { Camera, Check, Hand, Lightbulb, MoreHorizontal, Pencil, Presentation, ThumbsDown, X, Trash2, Volume2 } from 'lucide-react'
 import { CONCEPT_BY_ID, type Lang } from '../../data/dictionary'
 import { COUNTRY_BY_CODE } from '../../data/countries'
 import { t } from '../../i18n'
 import { THANKS, WHERE_IS } from '../../data/phrases'
 import { FEATURES } from '../../features'
 import { reducedMotion, slideOut } from '../../lib/motion'
-import { exactConcept, nameIn } from '../../lib/translate'
+import { exactConcept, findConcept, nameIn, splitQuantity } from '../../lib/translate'
 import { hasPhotos } from '../../lib/photos'
 import { ListStore, supabase, type Item } from '../../lib/store'
 import { sendFeedback, type Feedback } from '../../lib/feedback'
@@ -37,6 +37,7 @@ export function ItemRow({
   onLocalChange,
   onChecked,
   onQtyChanged,
+  onEdited,
 }: {
   item: Item
   store: ListStore
@@ -65,8 +66,12 @@ export function ItemRow({
   onChecked?: () => void
   /** Menge per Wischen geändert (D-110), für „Rückgängig“ */
   onQtyChanged?: (id: string, name: string, before: string | null, after: string | null) => void
+  /** Artikel über „Bearbeiten“ geändert (D-111), für „Rückgängig“ */
+  onEdited?: (id: string, name: string, before: Pick<Item, 'text' | 'qty' | 'lang' | 'conceptId'>) => void
 }) {
   const [editing, setEditing] = useState(false)
+  // Bearbeiten über das Menü „…“ (D-111): Menge und Name in einem Feld, wie beim Hinzufügen („2 Milch“)
+  const [editText, setEditText] = useState<string | null>(null)
   const [showCard, setShowCard] = useState(false)
   const qty = item.qty
   const author = item.author
@@ -170,12 +175,28 @@ export function ItemRow({
     })
   }
 
+  // Bearbeiten speichern (D-111): Menge und Text neu lesen wie beim Hinzufügen. Bleibt der Name gleich, ändert nur die Menge;
+  // sonst gilt der neue Text in der Sprache des Betrachters, und der Artikel wird neu im Wörterbuch gesucht.
+  const saveEdit = () => {
+    if (editText === null) return
+    const { qty: newQty, text: newText } = splitQuantity(editText.trim())
+    setEditText(null)
+    if (!newText.trim()) return
+    const before = { text: item.text, qty: item.qty, lang: item.lang, conceptId: item.conceptId }
+    const sameName = newText.trim() === own.trim()
+    const patch = sameName ? { qty: newQty } : { qty: newQty, text: newText.trim(), lang: viewer, conceptId: findConcept(newText.trim(), viewer) }
+    if (sameName && newQty === item.qty) return
+    onLocalChange(item.id)
+    void store.updateItem(item.id, patch)
+    onEdited?.(item.id, sameName ? own : newText.trim(), before)
+  }
+
   // Menge per Wischen ändern (D-110, Test): rechts +1 Schritt, links −1. Ab 60 px zeigt die Menge den neuen Wert,
   // beim Loslassen gilt er. Nur waagrecht; senkrecht scrollt die Liste. Nicht am Bildschirmrand (Zurück-Geste von iOS).
   const [preview, setPreview] = useState<{ qty: string | null } | null>(null)
   const swipe = useRef<{ x: number; y: number; id: number; dir: 0 | 1 | -1; horizontal: boolean; moved: boolean } | null>(null)
   const swiped = useRef(false)
-  const canSwipe = FEATURES.swipeQty && !item.checked && pending === null
+  const canSwipe = FEATURES.swipeQty && !item.checked && pending === null && editText === null
   const SWIPE_AT = 60
   const setShift = (px: number, animate: boolean) => {
     const el = rowRef.current
@@ -340,6 +361,15 @@ export function ItemRow({
                   )}
                   <button
                     role="menuitem"
+                    onClick={() => {
+                      setShowMenu(false)
+                      setEditText(qty ? `${qty} ${own}` : own)
+                    }}
+                  >
+                    <Pencil size={18} /> {t('edit')}
+                  </button>
+                  <button
+                    role="menuitem"
                     className="danger"
                     onClick={() => {
                       setShowMenu(false)
@@ -363,6 +393,23 @@ export function ItemRow({
       {/* Landesbegriff, Mitglied, Hinweise unter dem Namen */}
       <div className="item-sub">
         {subParts.length > 0 && <div className="orig">{subParts}</div>}
+        {editText !== null && (
+          <form
+            className="override"
+            onSubmit={(e) => {
+              e.preventDefault()
+              saveEdit()
+            }}
+          >
+            <input value={editText} onChange={(e) => setEditText(e.target.value)} aria-label={t('edit')} autoFocus enterKeyHint="done" onKeyDown={(e) => e.key === 'Escape' && setEditText(null)} />
+            <button className="primary small" disabled={!editText.trim()}>
+              OK
+            </button>
+            <button type="button" className="ghost small" aria-label={t('cancel')} onClick={() => setEditText(null)}>
+              <X size={16} />
+            </button>
+          </form>
+        )}
         {FEATURES.community && !local && !editing && (
           <button className="link" onClick={() => setEditing(true)}>
             {t('enterLocalTerm')}

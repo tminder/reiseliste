@@ -72,6 +72,7 @@ Stand: 2026-12-12 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-097 · Namen bei Artikeln ausschaltbar
 - D-109 · Kopf der Liste knapp: eine Angabe neben dem Laden, Fortschritt erst ab dem ersten Haken
 - D-110 · Menge per Wischen ändern (Test)
+- D-111 · Artikel über das Menü „…“ bearbeiten
 
 **Im Laden** – Ladensuche, Öffnungszeiten, Fotos, Zeigen-Karte, Umrechnen
 
@@ -481,7 +482,7 @@ Stand: 2026-12-12 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-073 · Ganze Karte hakt ab, Menü „…“ für Zeigen-Karte und Rückmeldung
 
-- **Entscheidung:** Ein Tipp irgendwo auf eine Artikelkarte hakt den Artikel ab bzw. öffnet ihn wieder, auch auf Name und Übersetzung. Ausgenommen sind die Knöpfe auf der Karte (📷, ✋, …, ✕), Fotos und Tipp sowie Eingabefelder. Der Kreis bleibt als Anzeige und eigener Knopf. Die Übersetzung ist kein eigener Knopf mehr. Hinter dem Knopf „…“ (alle offenen Artikel) liegt ein kleines Menü mit „Dem Personal zeigen“ (Zeigen-Karte, D-032, nur mit Übersetzung), „Begriff stimmt nicht?“ (D-059, nur mit Übersetzung und Supabase und nicht zu Hause, D-095) und „Löschen“ (D-085). Der Kamera-Knopf für Produktfotos (D-010) bleibt direkt auf der Karte, weil man ihn oft braucht und das Symbol zeigt, dass es Bilder gibt.
+- **Entscheidung:** Ein Tipp irgendwo auf eine Artikelkarte hakt den Artikel ab bzw. öffnet ihn wieder, auch auf Name und Übersetzung. Ausgenommen sind die Knöpfe auf der Karte (📷, ✋, …, ✕), Fotos und Tipp, Eingabefelder sowie ein Wisch (D-110). Der Kreis bleibt als Anzeige und eigener Knopf. Die Übersetzung ist kein eigener Knopf mehr. Hinter dem Knopf „…“ (alle offenen Artikel) liegt ein kleines Menü mit „Dem Personal zeigen“ (Zeigen-Karte, D-032, nur mit Übersetzung), „Begriff stimmt nicht?“ (D-059, nur mit Übersetzung und Supabase und nicht zu Hause, D-095), „Bearbeiten“ (D-111) und „Löschen“ (D-085). Der Kamera-Knopf für Produktfotos (D-010) bleibt direkt auf der Karte, weil man ihn oft braucht und das Symbol zeigt, dass es Bilder gibt.
 - **Begründung:** Wunsch des Inhabers. Eine grosse Tippfläche hilft im Laden mit einer Hand; Zeigen-Karte und Fotos braucht man seltener.
 - **Folgen:** Abhaken aus Versehen ist leichter möglich, aber harmlos: Der Artikel rutscht nach „Im Wagen“ und ein Tipp holt ihn zurück. Text auf der Karte lässt sich nicht mehr markieren.
 
@@ -524,8 +525,14 @@ Stand: 2026-12-12 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 ### D-110 · Menge per Wischen ändern (Test)
 
 - **Entscheidung:** Wischen auf einem offenen Artikel nach rechts erhöht die Menge um einen Schritt, nach links verringert es sie. Ab etwa 60 px zeigt die Mengenangabe hervorgehoben den neuen Wert, beim Loslassen gilt er, unten erscheint „Milch: jetzt 3x · Rückgängig“. Schritte: Stück und Packungen 1, Gramm und Milliliter 50 (unter 250), 100 (unter 1000), sonst 250; die Einheit bleibt. 1 Stück wird wieder „ohne Menge“, weiter nach unten geht es nicht. Senkrecht scrollt die Liste, an den Bildschirmrändern (Zurück-Geste von iOS) und auf Knöpfen reagiert das Wischen nicht, nach dem Wischen wird nicht abgehakt. Abschaltbar über `FEATURES.swipeQty`.
-- **Begründung:** Wunsch des Inhabers, ausdrücklich als Test. Claude hatte einen sichtbaren Weg empfohlen, weil eine Wischgeste ohne Erklärung kaum gefunden wird (wie bei D-042); dieser Weg ist „Bearbeiten“ im Menü „…“.
+- **Begründung:** Wunsch des Inhabers, ausdrücklich als Test. Claude hatte einen sichtbaren Weg empfohlen, weil eine Wischgeste ohne Erklärung kaum gefunden wird (wie bei D-042); dieser Weg ist „Bearbeiten“ im Menü „…“ (D-111).
 - **Folgen:** Auswerten mit Testpersonen: Finden sie die Geste, ändert jemand versehentlich die Menge? Danach behalten oder `FEATURES.swipeQty` ausschalten und den Code entfernen. Gesten lassen sich in den Oberflächen-Tests nur mit der Maus nachstellen, auf echten Geräten nicht geprüft (S-061).
+
+### D-111 · Artikel über das Menü „…“ bearbeiten
+
+- **Entscheidung:** Im Menü „…“ eines offenen Artikels steht „Bearbeiten“. Es öffnet unter dem Namen ein Feld mit Menge und Name wie beim Hinzufügen („2 Milch“). Gelesen wird es wie eine neue Eingabe: Bleibt der Name gleich, ändert nur die Menge. Sonst gilt der neue Name in der Sprache der bearbeitenden Person und wird neu im Wörterbuch gesucht, damit die Übersetzung stimmt. Autor, Status und „Ich hole das“ bleiben. Danach „Milch geändert · Rückgängig“.
+- **Begründung:** Wunsch des Inhabers. Bisher liessen sich Tippfehler und Mengen nur über Löschen und neu Eingeben korrigieren. Ein Feld statt getrennter Felder für Menge und Name ist gleich bedient wie das Hinzufügen.
+- **Folgen:** Bearbeitet eine Person in einer anderen Sprache einen fremden Artikel, wechselt die Sprache des Artikels zu ihrer. Merkmale wie „tiefgekühlt“ werden aus dem neuen Text gelesen.
 
 ---
 

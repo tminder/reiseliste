@@ -675,13 +675,22 @@ export class ListStore {
     for (const id of ids) await this.updateItem(id, { deleted: false })
   }
 
-  updateItem(id: string, patch: Partial<Pick<Item, 'checked' | 'deleted' | 'localOverride' | 'qty' | 'claimedBy'>>) {
+  updateItem(id: string, patch: Partial<Pick<Item, 'checked' | 'deleted' | 'localOverride' | 'qty' | 'claimedBy' | 'text' | 'lang' | 'conceptId'>>) {
     const current = this.items.find((i) => i.id === id)
     if (!current) return
     const updated = { ...current, ...patch, updatedAt: now() }
     this.items = this.items.map((i) => (i.id === id ? updated : i))
     // Nur die geänderten Felder senden (D-108)
-    const cols: Record<string, string> = { checked: 'checked', deleted: 'deleted', localOverride: 'local_override', qty: 'qty', claimedBy: 'claimed_by' }
+    const cols: Record<string, string> = {
+      checked: 'checked',
+      deleted: 'deleted',
+      localOverride: 'local_override',
+      qty: 'qty',
+      claimedBy: 'claimed_by',
+      text: 'text',
+      lang: 'lang',
+      conceptId: 'concept_id',
+    }
     const fields = Object.fromEntries(Object.entries(patch).map(([k, v]) => [cols[k], v ?? null]))
     return this.write({ table: 'items', id, fields: { ...fields, updated_at: updated.updatedAt } })
   }

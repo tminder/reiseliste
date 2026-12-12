@@ -446,3 +446,31 @@ test('Menge per Wischen ändern, mit Rückgängig (D-110)', async ({ page, probl
   await page.locator('.item', { hasText: 'Brot' }).locator('.txt').click()
   await expect(page.locator('.item.checked', { hasText: 'Brot' })).toHaveCount(1)
 })
+
+test('Artikel über das Menü „…“ bearbeiten, mit Rückgängig (D-111)', async ({ page, problems }) => {
+  void problems
+  await seed(page, [item(1, 'Milch', 'milch', '2')])
+  await page.goto(`/#/l/${LIST}`)
+  const row = page.locator('.item').first()
+  await row.getByRole('button', { name: 'Mehr' }).click()
+  await page.getByRole('menuitem', { name: 'Bearbeiten' }).click()
+  const field = row.getByRole('textbox', { name: 'Bearbeiten' })
+  await expect(field).toHaveValue('2 Milch')
+  // Nur die Menge ändern
+  await field.fill('3 Milch')
+  await field.press('Enter')
+  await expect(row.locator('.qty')).toHaveText('3x')
+  await expect(page.getByText('Milch geändert')).toBeVisible()
+  // Anderer Artikel: wird neu übersetzt, Bearbeiten hakt nicht ab
+  await row.getByRole('button', { name: 'Mehr' }).click()
+  await page.getByRole('menuitem', { name: 'Bearbeiten' }).click()
+  await row.getByRole('textbox', { name: 'Bearbeiten' }).fill('500 g Butter')
+  await row.getByRole('button', { name: 'OK' }).click()
+  await expect(row).toContainText('Butter')
+  await expect(row).toContainText('mantequilla')
+  await expect(row.locator('.qty')).toHaveText('500 g')
+  await expect(row).not.toHaveClass(/checked/)
+  await page.getByRole('button', { name: 'Rückgängig' }).click()
+  await expect(row).toContainText('Milch')
+  await expect(row.locator('.qty')).toHaveText('3x')
+})
