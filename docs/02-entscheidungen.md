@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-12-12 · Nur aktuell gültige Entscheidungen, nach Bereichen geordnet, innerhalb eines Bereichs nach Nummer. Format: Entscheidung · Begründung · Folgen. Die Nummern bleiben, auch wenn ein Eintrag den Bereich wechselt; Code und Commits verweisen darauf.
+Stand: 2026-12-18 · Nur aktuell gültige Entscheidungen, nach Bereichen geordnet, innerhalb eines Bereichs nach Nummer. Format: Entscheidung · Begründung · Folgen. Die Nummern bleiben, auch wenn ein Eintrag den Bereich wechselt; Code und Commits verweisen darauf.
 
 ## Übersicht
 
@@ -14,6 +14,7 @@ Stand: 2026-12-12 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-060 · Schriftzug des App-Namens in Grand Hotel
 - D-077 · Testversion: Logo mit durchsichtiger Strasse in App und Tab
 - D-104 · Akzentfarbe Frischgrün
+- D-113 · Länderflaggen auch unter Windows
 
 **Sprache und Wörterbuch** – Wie Eingaben erkannt und übersetzt werden, Sprachen der Oberfläche
 
@@ -187,6 +188,12 @@ Stand: 2026-12-12 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** Die Akzentfarbe ist Grün statt Petrol: hell `#15803d` (Hintergrund für Marken `#dcfce7`), dunkel `#4ade80` (`#14532d`), Schrift auf Knöpfen im Dunkeln `#052e16`. Gilt für App, Landingpages, feste Seiten, Statusleiste (`theme-color`), App-Symbol (Grund `#22c55e`) und Vorschaubild beim Teilen.
 - **Begründung:** Wunsch des Inhabers nach einer freundlicheren Farbe. Verglichen wurden Petrol, Frischgrün, Koralle und Indigo. Grün steht im Einkauf für frisch und erledigt; Koralle wirkte bei abgehakten Artikeln wie ein Fehler und liegt nahe am Orange für „geschlossen“, Indigo eher nach Technik. Die Forschung zur Farbwirkung ist nicht eindeutig; die Bedeutung hängt vom Zusammenhang ab.
 - **Folgen:** Wer die App schon auf dem Home-Bildschirm hat, sieht das neue Symbol erst nach erneutem Hinzufügen (iOS). Grün ist bei anderen Apps häufig (WhatsApp, Spotify). Die PNG-Symbole wurden aus den bisherigen umgefärbt, Form und Grösse sind gleich.
+
+### D-113 · Länderflaggen auch unter Windows
+
+- **Entscheidung:** Die Flaggen bleiben Emojis im Text (auch in den Auswahllisten, wo Bilder nicht gehen). Auf Geräten, die keine Flaggen-Emojis zeichnen (Windows mit Chrome, Edge und anderen Chromium-Browsern), lädt die App die Schrift „Twemoji Country Flags“ aus dem npm-Paket `country-flag-emoji-polyfill` nach. Sie steht in der Schriftliste zuerst, gilt aber nur für Flaggen-Zeichen. Die Schrift liegt bei der App (78 kB), keine Verbindung zu einem fremden Server. Sie wird nicht vorab für offline gespeichert, sondern nach dem ersten Laden im Cache gehalten.
+- **Begründung:** Meldung des Inhabers: Unter Windows erschienen statt Flaggen nur Buchstaben wie „ES“. Eine Schrift deckt alle Stellen ab, ohne den Code der Flaggen anzufassen. iPhone, Mac und Android behalten ihre eigenen Flaggen und laden nichts zusätzlich.
+- **Folgen:** Unter Windows sehen die Flaggen im Twemoji-Stil aus. Die Grafiken stehen unter CC BY 4.0, der Nachweis steht auf „Über das Projekt“. Firefox unter Windows bringt eigene Flaggen mit und braucht die Schrift nicht.
 
 ---
 

@@ -2,6 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/grand-hotel/latin-400.css' // Schriftzug des App-Namens (D-060)
 import './index.css'
+import { polyfillCountryFlagEmojis } from 'country-flag-emoji-polyfill'
+import flagFontUrl from 'country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2?url'
 import App from './App.tsx'
 import { loadUiLang } from './i18n'
 import { profileStore } from './lib/store'
@@ -12,6 +14,9 @@ import { installErrorReporting } from './lib/errors'
 import { tidyStorage } from './lib/storageCleanup'
 
 installErrorReporting()
+// Windows zeigt Länderflaggen-Emojis nur als Buchstaben („ES“): dort eine Flaggen-Schrift aus der App nachladen (D-113).
+// Geräte mit eigenen Flaggen laden sie nicht.
+polyfillCountryFlagEmojis('Twemoji Country Flags', flagFontUrl)
 // Gerätespeicher aufräumen, sobald die App steht (D-106)
 window.setTimeout(() => tidyStorage(), 3000)
 

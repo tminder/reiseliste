@@ -118,6 +118,10 @@ const ABOUT: Record<Lang, { title: string; description: string; sections: Sectio
         ],
       },
       {
+        h: 'Flaggen',
+        p: ['Auf Geräten ohne eigene Flaggen-Symbole, etwa unter Windows, zeigt die App die Flaggen aus Twemoji (© Twitter, Inc. und weitere, Lizenz CC BY 4.0).'],
+      },
+      {
         h: 'Rückmeldungen',
         p: ['Stimmt eine Übersetzung nicht? In der App gibt es dafür „Begriff stimmt nicht?“ im Menü „…“ eines Artikels, wenn die Liste für ein anderes Land ist. Einen persönlichen Support gibt es nicht.'],
       },
@@ -148,6 +152,10 @@ const ABOUT: Record<Lang, { title: string; description: string; sections: Sectio
             'Still in testing: there are gaps and mistakes.',
           ],
         ],
+      },
+      {
+        h: 'Flags',
+        p: ['On devices without their own flag symbols, such as Windows, the app shows the flags from Twemoji (© Twitter, Inc. and others, licence CC BY 4.0).'],
       },
       {
         h: 'Feedback',
