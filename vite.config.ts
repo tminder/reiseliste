@@ -71,10 +71,16 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2}'],
         // Startseiten /de/ und /en/ (D-090) nicht offline speichern und nicht durch die App ersetzen.
         // Ebenso Dateien mit Endung (sitemap.xml, robots.txt …): sonst öffnet der Service Worker dort die App.
-        globIgnores: ['de/**', 'en/**', 'fr/**', 'it/**', 'es/**', 'nl/**', 'landing/**', 'datenschutz/**', 'privacy/**', 'ueber/**', 'about/**'],
+        // Flaggen-Schrift (D-113) nur auf Geräten ohne eigene Flaggen: nicht vorab laden, nach dem ersten Laden offline aus dem Cache
+        globIgnores: ['assets/TwemojiCountryFlags-*', 'de/**', 'en/**', 'fr/**', 'it/**', 'es/**', 'nl/**', 'landing/**', 'datenschutz/**', 'privacy/**', 'ueber/**', 'about/**'],
         navigateFallbackDenylist: [/^\/(de|en|fr|it|es|nl|datenschutz|privacy|ueber|about)(\/|$)/, /\.[a-z0-9]+$/i],
         // Einmal angesehene Produktfotos bleiben offline verfügbar
         runtimeCaching: [
+          {
+            urlPattern: /\/assets\/TwemojiCountryFlags-[^/]*\.woff2$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'flag-font', expiration: { maxEntries: 2 } },
+          },
           {
             urlPattern: /^https:\/\/images\.openfoodfacts\.org\//,
             handler: 'CacheFirst',
