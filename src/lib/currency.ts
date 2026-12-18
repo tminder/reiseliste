@@ -2,6 +2,7 @@
 // Kurse: Frankfurter (api.frankfurter.dev, Referenzkurse u. a. der EZB, ohne Schlüssel), 12 Stunden auf dem Gerät gespeichert.
 // Ohne Netz gilt der letzte gespeicherte Kurs mit seinem Datum.
 import type { Profile } from './store'
+import { t } from '../i18n'
 
 /** Währung je Reiseland (App-Code ohne Region reicht für die Schweiz und Belgien) */
 const COUNTRY_CURRENCY: Record<string, string> = {
@@ -71,7 +72,29 @@ export async function getRate(base: string, quote: string): Promise<Rate | null>
 }
 
 /** Betrag hübsch: „9.40“, bei grossen Zahlen ohne Nachkommastellen („245 000“) */
-export function formatMoney(n: number, currency: string, locale: string): string {
+export function formatMoney(n: number, currency: string, locale: string, symbol = true): string {
   const big = Math.abs(n) >= 1000 || currency === 'VND'
-  return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: big ? 0 : 2, minimumFractionDigits: big ? 0 : 2 }).format(n)
+  const digits = { maximumFractionDigits: big ? 0 : 2, minimumFractionDigits: big ? 0 : 2 }
+  return new Intl.NumberFormat(locale, symbol ? { style: 'currency', currency, ...digits } : digits).format(n)
+}
+
+/** Kurs mit höchstens 4 gültigen Ziffern: „0.93“, „1.064“, „25 840“ */
+export function formatRate(n: number, locale: string): string {
+  return new Intl.NumberFormat(locale, { maximumSignificantDigits: n >= 1000 ? 6 : 4 }).format(Math.round(n * 1e4) / 1e4)
+}
+
+/**
+ * Datum des Kurses (D-093): „heute“, „gestern“ oder das Datum. „2026-12-18“ ist ein Kalendertag, nicht Mitternacht UTC:
+ * als lokaler Tag lesen, sonst zeigt Amerika den Vortag. Frankfurter übernimmt das Datum der Notenbank; Banken in
+ * Asien und Ozeanien sind schon im nächsten Tag. Ein Datum nach dem eigenen heute gilt darum als heute.
+ */
+export function rateDay(date: string, locale: string, now = new Date()): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(date)
+  if (!m) return ''
+  const day = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const diff = Math.round((today.getTime() - day.getTime()) / 86_400_000)
+  if (diff <= 0) return t('today')
+  if (diff === 1) return t('yesterday')
+  return day.toLocaleDateString(locale)
 }

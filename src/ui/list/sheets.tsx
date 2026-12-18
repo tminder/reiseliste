@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { ArrowUpDown, Copy, UserMinus } from 'lucide-react'
 import { type Lang } from '../../data/dictionary'
 import { COUNTRY_BY_CODE, LANG_LABEL } from '../../data/countries'
-import { countryLabel, intlLang, t } from '../../i18n'
+import { countryLabel, countryName, intlLang, t } from '../../i18n'
 import { CountryOptions } from '../CountryOptions'
 import { LocationSheet } from '../LocationSheet'
 import { cachedCountry } from '../../lib/country'
@@ -11,7 +11,7 @@ import { countryChangeDeclined } from './helpers'
 import { useLocation } from '../useLocation'
 import { listUrl } from '../../lib/links'
 import { MAX } from '../../lib/limits'
-import { CURRENCIES, countryCurrency, formatMoney, getRate, homeCurrency, setHomeCurrency, type Rate } from '../../lib/currency'
+import { CURRENCIES, countryCurrency, formatMoney, formatRate, getRate, homeCurrency, rateDay, setHomeCurrency, type Rate } from '../../lib/currency'
 import { ListStore, supabase, type Profile } from '../../lib/store'
 
 export function MembersSheet({ store, profile, onClose }: { store: ListStore; profile: Profile; onClose: () => void }) {
@@ -259,12 +259,13 @@ export function ShareSheet({ id, name, onClose }: { id: string; name: string; on
   )
 }
 
-/** Währung umrechnen (D-093): Betrag in der Währung des Reiselands ↔ eigene Währung */
+/** Währung umrechnen (D-093): zwei Felder übereinander, Tauschen dazwischen, eigene Währung im eigenen Feld wählbar */
 export function ConverterSheet({ country, profile, onClose }: { country: string; profile: Profile; onClose: () => void }) {
   const local = countryCurrency(country) ?? 'EUR'
   const [home, setHome] = useState(() => homeCurrency(profile))
   const [toHome, setToHome] = useState(true)
   const [amount, setAmount] = useState('10')
+  const [turns, setTurns] = useState(0)
   const [rate, setRate] = useState<Rate | null | undefined>(undefined)
   useEffect(() => {
     let alive = true
@@ -277,43 +278,76 @@ export function ConverterSheet({ country, profile, onClose }: { country: string;
   const from = toHome ? local : home
   const to = toHome ? home : local
   const value = Number(amount.replace(/['’\s]/g, '').replace(',', '.'))
-  const result = rate && Number.isFinite(value) ? (toHome ? value * rate.rate : value / rate.rate) : null
+  const result = rate && Number.isFinite(value) && amount.trim() ? (toHome ? value * rate.rate : value / rate.rate) : null
+  const flag = COUNTRY_BY_CODE.get(country)?.flag ?? ''
+  // Feld der Landeswährung: Land als Beschriftung; eigenes Feld: „Deine Währung“ mit Auswahl
+  const caption = (cur: string) => (cur === local && cur !== home ? `${flag} ${countryName(country)}` : t('yourCurrency'))
+  const currencyTag = (cur: string) =>
+    cur === home ? (
+      <select
+        className="convert-cur"
+        value={home}
+        aria-label={t('yourCurrency')}
+        onChange={(e) => {
+          setRate(undefined)
+          setHome(e.target.value)
+          setHomeCurrency(e.target.value)
+        }}
+      >
+        {CURRENCIES.map((c) => (
+          <option key={c} value={c}>
+            {c}
+          </option>
+        ))}
+      </select>
+    ) : (
+      <span className="convert-cur fixed">{cur}</span>
+    )
+  const rateText = rate && rate.rate !== 1 ? `1 ${from} = ${formatRate(toHome ? rate.rate : 1 / rate.rate, locale)} ${to}` : ''
+  const when = rate?.date ? rateDay(rate.date, locale) : ''
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={t('convert')} onClick={(e) => e.stopPropagation()}>
         <h2>{t('convert')}</h2>
         <div className="convert">
-          <label className="convert-from">
-            <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label={t('convertAmount', { currency: from })} />
-            <span>{from}</span>
+          <label className="convert-box">
+            <span className="convert-caption">{caption(from)}</span>
+            <span className="convert-row">
+              <input
+                inputMode="decimal"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                onFocus={(e) => e.target.select()}
+                aria-label={t('convertAmount', { currency: from })}
+              />
+              {currencyTag(from)}
+            </span>
           </label>
-          <button className="ghost" aria-label={t('convertSwap')} onClick={() => setToHome(!toHome)}>
-            <ArrowUpDown size={18} />
-          </button>
-          <p className="convert-result" aria-live="polite">
-            {rate === undefined ? '…' : result != null ? `≈ ${formatMoney(result, to, locale)}` : '–'}
-          </p>
-        </div>
-        <label>
-          {t('yourCurrency')}
-          <select
-            value={home}
-            onChange={(e) => {
-              setRate(undefined)
-              setHome(e.target.value)
-              setHomeCurrency(e.target.value)
+          <button
+            className="convert-swap"
+            aria-label={t('convertSwap')}
+            onClick={() => {
+              setToHome(!toHome)
+              setTurns(turns + 1)
             }}
           >
-            {CURRENCIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </label>
-        <p className="muted small-text">
-          {rate === null ? t('rateMissing') : rate && rate.date ? t('rateFrom', { date: new Date(rate.date).toLocaleDateString(locale) }) : ''}
+            <ArrowUpDown size={18} style={{ transform: `rotate(${turns * 180}deg)` }} />
+          </button>
+          <div className="convert-box result">
+            <span className="convert-caption">{caption(to)}</span>
+            <span className="convert-row">
+              {/* Ohne Währungszeichen: die Währung steht gleich daneben */}
+              <output className="convert-result" aria-live="polite" aria-label={result != null ? formatMoney(result, to, locale) : undefined}>
+                {rate === undefined ? '…' : result != null ? `≈ ${formatMoney(result, to, locale, false)}` : '–'}
+              </output>
+              {currencyTag(to)}
+            </span>
+          </div>
+        </div>
+        <p className="convert-rate">
+          {rate === null ? t('rateMissing') : [rateText, when && t('rateAsOf', { date: when })].filter(Boolean).join(' · ')}
         </p>
+        <p className="muted small-text">{t('rateHint')}</p>
         <button className="ghost" onClick={onClose}>
           {t('close')}
         </button>
