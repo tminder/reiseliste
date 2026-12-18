@@ -44,7 +44,7 @@ const cspMeta = (): Plugin => ({
   transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
 })
 
-// BASE_PATH wird im GitHub-Pages-Workflow auf /<repo-name>/ gesetzt
+// Die App liegt an der Wurzel der Domain (D-006). Ohne eigene Domain auf GitHub Pages: BASE_PATH=/<repo-name>/
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   define: { __BUILD_ID__: JSON.stringify(BUILD_ID) },
@@ -72,7 +72,7 @@ export default defineConfig({
         // Startseiten /de/ und /en/ (D-090) nicht offline speichern und nicht durch die App ersetzen.
         // Ebenso Dateien mit Endung (sitemap.xml, robots.txt …): sonst öffnet der Service Worker dort die App.
         // Flaggen-Schrift (D-113) nur auf Geräten ohne eigene Flaggen: nicht vorab laden, nach dem ersten Laden offline aus dem Cache
-        globIgnores: ['assets/TwemojiCountryFlags-*', 'de/**', 'en/**', 'fr/**', 'it/**', 'es/**', 'nl/**', 'landing/**', 'datenschutz/**', 'privacy/**', 'ueber/**', 'about/**'],
+        globIgnores: ['assets/TwemojiCountryFlags-*', '404.html', 'de/**', 'en/**', 'fr/**', 'it/**', 'es/**', 'nl/**', 'landing/**', 'datenschutz/**', 'privacy/**', 'ueber/**', 'about/**'],
         navigateFallbackDenylist: [/^\/(de|en|fr|it|es|nl|datenschutz|privacy|ueber|about)(\/|$)/, /\.[a-z0-9]+$/i],
         // Einmal angesehene Produktfotos bleiben offline verfügbar
         runtimeCaching: [

@@ -137,6 +137,7 @@ Stand: 2026-12-18 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-106 · Gerätespeicher aufräumen
 - D-112 · Hängendes Laden: automatisch neu laden, sonst „Neu laden“ anbieten
 - D-107 · Datenbank-Stand wird geprüft, Mail bei Rückstand
+- D-115 · Umzug auf Cloudflare Pages
 
 ---
 
@@ -830,7 +831,7 @@ Stand: 2026-12-18 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
   - **Mengen** (Trigger `enforce_limits`): höchstens 30 neue Listen pro Nutzer und Tag, 500 offene Artikel pro Liste, 300 neue Artikel pro Liste und Stunde, 50 Mitgliedschaften pro Liste. Änderungen an bestehenden Zeilen zählen nicht. Lehnt die Datenbank eine Änderung wegen einer Grenze ab, verwirft die App sie, statt sie endlos zu wiederholen; der Sync-Hinweis zeigt den Fehler.
   - **Content-Security-Policy** als `<meta>`-Tag im Build: Skripte nur von der eigenen Seite, Verbindungen nur zu Supabase, den zwei Overpass-Servern, Nominatim und Open Food Facts. Neue externe Dienste müssen in `vite.config.ts` (CSP) und in der Datenschutzerklärung ergänzt werden.
 - **Begründung:** Befund der MVP-Beurteilung, vom Inhaber zur Umsetzung freigegeben. Anonyme Konten kann jeder anlegen; ohne Grenzen liesse sich der Gratis-Speicher mit einem Skript füllen. Die CSP ist eine zweite Verteidigungslinie gegen eingeschleustes Skript.
-- **Folgen:** `supabase/schema.sql` muss neu ausgeführt werden. Die Grenze für anonyme Anmeldungen pro IP-Adresse stellt Supabase selbst (Dashboard → Authentication → Rate Limits), sie ist nicht im Code. Eine CSP über HTTP-Header (z. B. `frame-ancestors`) erlaubt GitHub Pages nicht.
+- **Folgen:** `supabase/schema.sql` muss neu ausgeführt werden. Die Grenze für anonyme Anmeldungen pro IP-Adresse stellt Supabase selbst (Dashboard → Authentication → Rate Limits), sie ist nicht im Code. Eine CSP über HTTP-Header (z. B. `frame-ancestors`) erlaubt GitHub Pages nicht; auf Cloudflare Pages setzt `public/_headers` sie zusätzlich (D-115).
 
 ### D-050 · Datenbank-Sicherung: vorbereitet, Pflicht vor der nativen App
 
@@ -867,3 +868,9 @@ Stand: 2026-12-18 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** `supabase/schema.sql` trägt eine Versionsnummer (Kommentar `-- SCHEMA_VERSION n` und Funktion `schema_version()`), die bei jeder Änderung des Skripts erhöht wird; ein Test prüft, dass beide übereinstimmen. Der Workflow „Supabase wach halten“ vergleicht täglich und gleich nach jedem Push, der `schema.sql` ändert, die Nummer der Datenbank mit dem Skript. Weichen sie ab, schlägt er fehl, und GitHub schickt dem Inhaber eine Mail mit dem Link zum SQL-Editor.
 - **Begründung:** Datenbank-Änderungen muss der Inhaber von Hand ausführen. Vergessen fiel bisher erst auf, wenn eine Funktion beim Nutzen scheiterte (z. B. „Mitglied entfernen“, D-084).
 - **Folgen:** Bis das Skript einmal mit der neuen Funktion ausgeführt ist, schlägt der Workflow fehl. Die App selbst prüft nichts, Nutzer sehen davon nichts.
+
+### D-115 · Umzug auf Cloudflare Pages
+
+- **Entscheidung:** Die App zieht von GitHub Pages zu **Cloudflare Pages** (Projekt `cartontheroad`, Gratisplan), unter derselben Domain cartontheroad.app. Der Code bleibt auf GitHub. Der Workflow „Deploy“ baut einmal und veröffentlicht denselben Build bei GitHub Pages und, sobald die Secrets `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` gesetzt sind, per `wrangler pages deploy` bei Cloudflare. Umgestellt wird über das DNS: Die Nameserver der Domain wechseln von Hostfactory zu Cloudflare, die Domain bleibt bei Hostfactory registriert. Erst wenn cartontheroad.app von Cloudflare kommt, fällt der GitHub-Pages-Teil weg. HTTP-Header (Einbetten verbieten, Cache für `/assets/`, `sw.js` und `version.json` immer frisch) stehen in `public/_headers`, eine echte Fehlerseite in `public/404.html`. Ablauf: `docs/betrieb.md`, Abschnitt „Umzug auf Cloudflare Pages“.
+- **Begründung:** Wunsch des Inhabers, falls die App kommerziell wird (F-003): GitHub Pages ist nicht für kommerzielle Angebote gedacht und braucht bei einem privaten Repo GitHub Pro. Der Gratisplan von Cloudflare erlaubt kommerzielle Nutzung und rechnet keinen Traffic ab. Netlify hat im Gratisplan Limits bei Traffic und Build-Minuten, der Gratisplan von Vercel ist nicht für kommerzielle Nutzung gedacht. Bunny.net (EU) wäre die Alternative, falls alles in Europa bleiben soll.
+- **Folgen:** Gleiche Domain, also bleiben Profil, Listen und anonyme Anmeldung auf den Geräten erhalten. Cloudflare ist eine US-Firma: Mit der Umstellung muss `src/privacyText.ts` Cloudflare statt GitHub als Hoster nennen. Die alte Adresse `tminder.github.io/reiseliste` leitet nur weiter, solange GitHub Pages läuft (F-021). Cloudflare baut neue Funktionen inzwischen vor allem in Workers ein; `_headers` und `404.html` funktionieren dort gleich, ein späterer Wechsel wäre klein.

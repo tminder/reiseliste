@@ -43,6 +43,8 @@ Zugriff: Jedes Gerät meldet sich anonym an. Eine Liste sehen nur Personen, die 
 
 ## Auf GitHub Pages veröffentlichen
 
+Umzug auf Cloudflare Pages ist vorbereitet (D-115): Der Workflow „Deploy“ veröffentlicht zusätzlich dort, sobald die Secrets `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` gesetzt sind. Ablauf: `docs/betrieb.md`.
+
 1. Repo → **Settings → Pages** → Source: **GitHub Actions**, Custom domain: `cartontheroad.app`, „Enforce HTTPS“.
 2. Push auf `main`. Die App ist danach unter `https://cartontheroad.app` erreichbar (die alte Adresse `tminder.github.io/reiseliste` leitet weiter). Ohne eigene Domain in `.github/workflows/deploy.yml` `BASE_PATH` wieder auf `/<repo-name>/` setzen.
 

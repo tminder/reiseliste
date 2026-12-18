@@ -1,4 +1,10 @@
-name: Deploy to GitHub Pages
+# Veröffentlichen bei jedem Push auf main: Lint, Tests, Build, dann Deploy.
+# Umzug auf Cloudflare Pages (D-115): Solange er läuft, geht derselbe Build an GitHub Pages und an Cloudflare.
+# Der Cloudflare-Teil läuft erst, wenn die Secrets CLOUDFLARE_API_TOKEN und CLOUDFLARE_ACCOUNT_ID gesetzt sind.
+# Projektname bei Cloudflare: cartontheroad (wird beim ersten Lauf angelegt, falls es fehlt).
+# Den GitHub-Pages-Teil erst entfernen, wenn cartontheroad.app auf Cloudflare zeigt (Anleitung: docs/betrieb.md).
+
+name: Deploy
 
 on:
   push:
@@ -46,6 +52,11 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
 
   deploy:
     needs: build
@@ -56,3 +67,39 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  deploy-cloudflare:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: cartontheroad
+    steps:
+      - name: Secrets prüfen
+        id: secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Cloudflare noch nicht eingerichtet (Secrets CLOUDFLARE_API_TOKEN und CLOUDFLARE_ACCOUNT_ID fehlen). Übersprungen."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          name: dist
+          path: dist
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          node-version: 22
+      - name: Projekt anlegen, falls es fehlt
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          if ! npx --yes wrangler@4 pages project list --json | grep -q "\"$PROJECT\""; then
+            npx --yes wrangler@4 pages project create "$PROJECT" --production-branch=main
+          fi
+      - name: Auf Cloudflare Pages veröffentlichen
+        if: steps.secrets.outputs.ready == 'true'
+        run: npx --yes wrangler@4 pages deploy dist --project-name="$PROJECT" --branch=main --commit-hash="$GITHUB_SHA"
