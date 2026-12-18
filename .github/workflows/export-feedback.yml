@@ -3,7 +3,7 @@
 # Nur Einträge, die mindestens „min_users“ verschiedene Personen gemeldet haben (Mehrheit, und Einzelnes
 # Privates kommt so nicht ins öffentliche Repo). Keine Nutzer- oder Listen-Kennungen.
 # Bei Vorschlägen prüft scripts/feedback-check.mjs, ob die Begriffe in Produktnamen von Open Food Facts vorkommen.
-# Danach wertet Claude die Datei von Hand aus (Anleitung: docs/woerterbuch-feedback.md).
+# Danach wertet Claude die Datei von Hand aus („Wörterbuch-Ernte“, Anleitung: docs/woerterbuch-ernte.md).
 #
 # Braucht das Secret SUPABASE_SECRET_KEY (wie „Korrekturvorschläge exportieren“).
 
