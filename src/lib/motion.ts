@@ -47,11 +47,34 @@ export async function slideOut(els: Element[]) {
 
 type Snapshot = { top: number; stamp: string }
 
+const EASE = 'cubic-bezier(.2,.8,.2,1)'
+const MOVE_MS = 280
+/** So lange nach dem Erscheinen leuchtet eine Zeile nicht nochmals auf (Echo der eigenen Speicherung vom Server) */
+const QUIET_AFTER_ADD_MS = 4000
+
+/** Laufende Gleit-Animation pro Element, damit eine neue sie nahtlos ablösen kann */
+const running = new WeakMap<Element, Animation>()
+
+/** Aktuelle vertikale Verschiebung durch eine laufende Animation (translateY), 0 wenn keine */
+function shiftOf(el: HTMLElement): number {
+  const tf = getComputedStyle(el).transform
+  if (!tf || tf === 'none') return 0
+  try {
+    return new DOMMatrixReadOnly(tf).m42
+  } catch {
+    return 0
+  }
+}
+
 /**
  * Beobachtet alle Elemente mit data-item-id im Container. Nach jedem Rendern:
  * – verschobene Zeilen gleiten von der alten an die neue Position,
- * – neue Zeilen gleiten ein und leuchten auf (onNew bekommt die IDs, z. B. zum Hinscrollen),
+ * – neue Zeilen blenden ein und leuchten einmal auf (onNew bekommt die IDs, z. B. zum Hinscrollen),
  * – Zeilen mit geändertem data-stamp, die nicht lokal geändert wurden (isLocal), leuchten auf.
+ *
+ * Gemessen wird die Position im Layout, ohne laufende Animationen. So lösen weitere Renderdurchgänge
+ * kurz nach einer Änderung (Sync-Status, Antwort des Servers) keine neuen Sprünge aus, und eine Zeile,
+ * die während einer laufenden Animation nochmals verschoben wird, gleitet ohne Neustart weiter (D-044).
  */
 export function useFlip(
   container: React.RefObject<HTMLElement | null>,
@@ -59,6 +82,7 @@ export function useFlip(
   onNew?: (els: HTMLElement[]) => void,
 ) {
   const prev = useRef<Map<string, Snapshot> | null>(null)
+  const addedAt = useRef(new Map<string, number>())
   useLayoutEffect(() => {
     const root = container.current
     if (!root) return
@@ -66,36 +90,52 @@ export function useFlip(
     const els = Array.from(root.querySelectorAll<HTMLElement>('[data-item-id], [data-flip]'))
     const keyOf = (el: HTMLElement) => el.dataset.itemId ?? `flip:${el.dataset.flip}`
     const next = new Map<string, Snapshot>()
-    for (const el of els) next.set(keyOf(el), { top: el.getBoundingClientRect().top + window.scrollY, stamp: el.dataset.stamp ?? '' })
+    const shifts = new Map<HTMLElement, number>()
+    for (const el of els) {
+      const shift = running.has(el) ? shiftOf(el) : 0
+      shifts.set(el, shift)
+      next.set(keyOf(el), { top: el.getBoundingClientRect().top + window.scrollY - shift, stamp: el.dataset.stamp ?? '' })
+    }
     const before = prev.current
     prev.current = next
     if (!before) return // erstes Rendern: nichts animieren
     const motion = !reducedMotion() && 'animate' in Element.prototype
+    const now = Date.now()
     const added: HTMLElement[] = []
     for (const el of els) {
       const id = keyOf(el)
       const isItem = !!el.dataset.itemId
-      const now = next.get(id)!
+      const cur = next.get(id)!
       const old = before.get(id)
       if (!old && !isItem) continue
       if (!old) {
         added.push(el)
+        addedAt.current.set(id, now)
         flash(el)
         if (motion)
           el.animate(
             [
-              { opacity: 0, transform: 'translateY(-14px) scale(0.97)' },
+              { opacity: 0, transform: 'scale(0.97)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' },
+            { duration: MOVE_MS, easing: EASE },
           )
         continue
       }
-      const dy = old.top - now.top
-      if (motion && Math.abs(dy) > 2)
-        el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' })
-      if (isItem && old.stamp !== now.stamp && !isLocal(id)) flash(el)
+      const dy = old.top - cur.top
+      // Nur bei echter Verschiebung im Layout; eine laufende Animation läuft sonst ungestört weiter
+      if (motion && Math.abs(dy) > 2) {
+        const from = dy + (shifts.get(el) ?? 0)
+        running.get(el)?.cancel()
+        const anim = el.animate([{ transform: `translateY(${from}px)` }, { transform: 'none' }], { duration: MOVE_MS, easing: EASE })
+        running.set(el, anim)
+        anim.onfinish = anim.oncancel = () => {
+          if (running.get(el) === anim) running.delete(el)
+        }
+      }
+      if (isItem && old.stamp !== cur.stamp && !isLocal(id) && now - (addedAt.current.get(id) ?? 0) > QUIET_AFTER_ADD_MS) flash(el)
     }
+    for (const [id, at] of addedAt.current) if (now - at > QUIET_AFTER_ADD_MS) addedAt.current.delete(id)
     if (added.length && onNew) onNew(added)
   })
 }
