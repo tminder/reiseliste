@@ -299,7 +299,7 @@ export function isHere(distance: number | undefined, accuracy: number | undefine
   return distance != null && distance <= HERE_M && (accuracy ?? 999) <= HERE_ACCURACY_M
 }
 /**
- * Anzeige „Im <Laden>“ (D-078): grosszügiger als die Ankunft, weil der Laden schon feststeht.
+ * Anzeige „Bei <Laden>“ (D-078): grosszügiger als die Ankunft, weil der Laden schon feststeht.
  * Im Gebäude ist GPS oft 50–100 m ungenau, und der Ladenpunkt liegt oft in der Gebäudemitte:
  * „im Laden“, solange der Laden innerhalb von 50 m oder innerhalb der GPS-Ungenauigkeit (höchstens 100 m) liegt.
  */

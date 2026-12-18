@@ -5,7 +5,7 @@ import { CHOSEN_GRACE_MS, LEFT_SHOP_M, looksInside, meters, type Shop } from './
 
 export type Pos = { lat: number; lon: number; accuracy: number }
 
-/** „Im <Laden>“ höchstens so lange nach dem letzten Abhaken bzw. der Ankunft (D-078) */
+/** „Bei <Laden>“ höchstens so lange nach dem letzten Abhaken bzw. der Ankunft (D-078) */
 export const ACTIVE_MS = 30 * 60 * 1000
 
 /** Laut Öffnungszeiten sicher offen (unbekannte Zeiten zählen nicht, D-099) */
@@ -34,7 +34,7 @@ export function shouldDropChosen(shop: Shop, chosenAt: number | null, pos: Pos, 
 }
 
 /**
- * „Im <Laden>“ statt Distanz? (D-078) Nur während des Einkaufs (bis 30 Minuten nach der letzten Aktivität) und wenn
+ * „Bei <Laden>“ statt Distanz? (D-078) Nur während des Einkaufs (bis 30 Minuten nach der letzten Aktivität) und wenn
  * der letzte Standort dieser Sitzung beim Laden liegt.
  */
 export function showsInside(shop: Shop | null, activeAt: number | null, pos: Pos | null, now = Date.now()): boolean {

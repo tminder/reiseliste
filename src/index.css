@@ -511,7 +511,7 @@ button.link.strong {
 .shop-current .muted {
   flex: none;
 }
-/* Im Laden (D-078): „Im <Laden>“, Symbol in Akzentfarbe */
+/* Im Laden (D-078): „Bei <Laden>“, Symbol in Akzentfarbe */
 .shop-current.here > svg:first-child {
   color: var(--accent);
 }
