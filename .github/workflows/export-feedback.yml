@@ -1,28 +1,38 @@
-# Exportiert die Rückmeldungen zum Wörterbuch (D-059) aus Supabase nach docs/woerterbuch-feedback.csv:
-# Eingaben ohne Übersetzung („miss“) und „Begriff stimmt nicht“ („wrong“), mit Zahl der Personen.
-# Nur Einträge, die mindestens „min_users“ verschiedene Personen gemeldet haben (Mehrheit, und Einzelnes
+# Wörterbuch-Ernte, Schritt „Ernten“ (D-059, R-004): exportiert die Rückmeldungen zum Wörterbuch aus Supabase nach
+# docs/woerterbuch-feedback.csv: Eingaben ohne Übersetzung („miss“) und „Begriff stimmt nicht“ („wrong“), mit Zahl der
+# Personen. Nur Einträge, die mindestens „min_users“ verschiedene Personen gemeldet haben (Mehrheit, und Einzelnes
 # Privates kommt so nicht ins öffentliche Repo). Keine Nutzer- oder Listen-Kennungen.
 # Bei Vorschlägen prüft scripts/feedback-check.mjs, ob die Begriffe in Produktnamen von Open Food Facts vorkommen.
-# Danach wertet Claude die Datei von Hand aus (Anleitung: docs/woerterbuch-feedback.md).
 #
-# Braucht das Secret SUPABASE_SECRET_KEY (wie „Korrekturvorschläge exportieren“).
+# Läuft monatlich und von Hand. Das Ergebnis kommt als Pull Request „Wörterbuch-Ernte: neue Rückmeldungen“
+# (Branch ernte/woerterbuch-feedback), nicht direkt auf main. Ein offener PR wird beim nächsten Lauf aktualisiert.
+# Danach wertet Claude die Datei aus („Wörterbuch-Ernte“, Anleitung: docs/woerterbuch-ernte.md).
+#
+# Braucht das Secret SUPABASE_SECRET_KEY (wie „Korrekturvorschläge exportieren“) und in den Repo-Einstellungen
+# Settings → Actions → General → „Allow GitHub Actions to create and approve pull requests“.
 
 name: Wörterbuch-Feedback exportieren
 
 on:
+  schedule:
+    - cron: '23 5 1 * *' # am 1. jedes Monats, 05:23 UTC
   workflow_dispatch:
     inputs:
       min_users:
-        description: 'Mindestens so viele verschiedene Personen'
+        description: 'Mindestens so viele verschiedene Personen (nicht unter 2, die Datei ist öffentlich)'
         default: '2'
         required: true
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: export-feedback
   cancel-in-progress: false
+
+env:
+  BRANCH: ernte/woerterbuch-feedback
 
 jobs:
   export:
@@ -36,13 +46,17 @@ jobs:
       - name: Rückmeldungen aus Supabase holen
         env:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-          MIN_USERS: ${{ inputs.min_users }}
+          MIN_USERS: ${{ inputs.min_users || '2' }}
         run: |
           if [ -z "$SUPABASE_SECRET_KEY" ]; then
             echo "::error::Secret SUPABASE_SECRET_KEY fehlt (Settings → Secrets and variables → Actions)."
             exit 1
           fi
           case "$MIN_USERS" in ''|*[!0-9]*) echo "::error::min_users muss eine Zahl sein"; exit 1;; esac
+          if [ "$MIN_USERS" -lt 2 ]; then
+            echo "::error::min_users mindestens 2, sonst kommen Einzeleingaben ins öffentliche Repo"
+            exit 1
+          fi
           URL=$(grep '^VITE_SUPABASE_URL=' .env.production | cut -d= -f2-)
           curl --fail --silent --show-error \
             -H "apikey: $SUPABASE_SECRET_KEY" \
@@ -53,14 +67,27 @@ jobs:
       - name: Mit Open Food Facts abgleichen und als CSV speichern
         run: node scripts/feedback-check.mjs /tmp/feedback.json docs/woerterbuch-feedback.csv
 
-      - name: Änderungen committen
+      - name: Pull Request öffnen oder aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git add docs/woerterbuch-feedback.csv
           if git diff --cached --quiet; then
             echo "Keine neuen Rückmeldungen."
             exit 0
           fi
+          COUNT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/feedback.json','utf8')).length)")
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Wörterbuch-Feedback exportieren (automatisch)"
-          git push
+          git switch -c "$BRANCH"
+          git commit -m "Wörterbuch-Ernte: Rückmeldungen exportieren (automatisch)"
+          git push --force origin "$BRANCH"
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            echo "Offener Pull Request aktualisiert."
+            exit 0
+          fi
+          gh pr create --base main --head "$BRANCH" \
+            --title "Wörterbuch-Ernte: neue Rückmeldungen" \
+            --body "Export vom $(date -u +%F): $COUNT Einträge von mindestens ${{ inputs.min_users || '2' }} Personen in \`docs/woerterbuch-feedback.csv\`.
+
+          Nächster Schritt: Claude in diesem Repo „Wörterbuch-Ernte“ sagen (Ablauf: \`docs/woerterbuch-ernte.md\`). Die Übernahme ins Wörterbuch kann in diesen PR oder einen eigenen."

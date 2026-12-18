@@ -20,7 +20,8 @@ Stand: 2026-12-18 · Kurzanleitung für den Inhaber: wo was läuft, was bei welc
 
 - „Deploy“: bei jedem Push auf `main`. Lint, Tests, Build, Veröffentlichung bei GitHub Pages und (sobald eingerichtet) bei Cloudflare Pages.
 - „Supabase wach halten“: täglich. Hält das Gratis-Projekt aktiv und prüft, ob `supabase/schema.sql` ausgeführt ist (D-107).
-- „Wörterbuch-Feedback exportieren“, „Korrekturvorschläge exportieren“: von Hand.
+- „Wörterbuch-Feedback exportieren“: monatlich (am 1.) und von Hand. Öffnet bei neuen Rückmeldungen einen Pull Request „Wörterbuch-Ernte: neue Rückmeldungen“ (D-059). Braucht unter Settings → Actions → General die Einstellung „Allow GitHub Actions to create and approve pull requests“.
+- „Korrekturvorschläge exportieren“: von Hand.
 - „Datenbank sichern“: vorbereitet, noch aus (D-050).
 
 ## Störungen

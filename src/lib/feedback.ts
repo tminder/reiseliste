@@ -1,6 +1,6 @@
 // Rückmeldungen zum Wörterbuch (D-059): Eingaben ohne Übersetzung und „Begriff stimmt nicht“.
 // Gehen direkt an Supabase (nur eintragen, nicht lesbar), ohne Listen- oder Artikel-Kennungen.
-// Ausgewertet wird von Hand: Export-Workflow → docs/woerterbuch-feedback.csv → Claude (docs/woerterbuch-feedback.md).
+// Ausgewertet wird von Hand: Export-Workflow → docs/woerterbuch-feedback.csv → Claude (Wörterbuch-Ernte, docs/woerterbuch-ernte.md).
 import type { Lang } from '../data/dictionary'
 import { clip, clipOrNull } from './limits'
 import { ensureAuth, supabase } from './store'
