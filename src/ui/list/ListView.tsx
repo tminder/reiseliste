@@ -211,7 +211,7 @@ export function ListView({ id, profile, onEditProfile }: { id: string; profile: 
   }
   // Erstes Abhaken nach dem Öffnen: Standort und Laden im Hintergrund auffrischen (D-069)
   const [firstChecked, setFirstChecked] = useState(false)
-  // Zuletzt im Laden aktiv (Ankunft oder Abhaken auf diesem Gerät): „Im <Laden>“ nur solange (D-078)
+  // Zuletzt im Laden aktiv (Ankunft oder Abhaken auf diesem Gerät): „Bei <Laden>“ nur solange (D-078)
   const [activeAt, setActiveAt] = useState<number | null>(null)
   const onChecked = () => {
     setActiveAt(Date.now())

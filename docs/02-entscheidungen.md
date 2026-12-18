@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-12-12 · Nur aktuell gültige Entscheidungen, nach Bereichen geordnet, innerhalb eines Bereichs nach Nummer. Format: Entscheidung · Begründung · Folgen. Die Nummern bleiben, auch wenn ein Eintrag den Bereich wechselt; Code und Commits verweisen darauf.
+Stand: 2026-12-18 · Nur aktuell gültige Entscheidungen, nach Bereichen geordnet, innerhalb eines Bereichs nach Nummer. Format: Entscheidung · Begründung · Folgen. Die Nummern bleiben, auch wenn ein Eintrag den Bereich wechselt; Code und Commits verweisen darauf.
 
 ## Übersicht
 
@@ -84,7 +84,7 @@ Stand: 2026-12-12 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-046 · Beginn des Einkaufs prüft den Laden genauer
 - D-069 · Erstes Abhaken frischt Standort und Laden auf
 - D-072 · Laden wählen als Blatt
-- D-078 · „Im <Laden>“ während des Einkaufs
+- D-078 · „Bei <Laden>“ während des Einkaufs
 - D-080 · Laden regelmässig still prüfen
 - D-086 · Ladensuche: Fehler im Blatt, am Anfang häufiger neu versuchen
 - D-092 · Zeigen-Karte: Umschrift und Vorlesen
@@ -586,16 +586,16 @@ Stand: 2026-12-12 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Begründung:** Rückmeldung des Inhabers mit Bildschirmfoto: Die Läden klappten als Knöpfe im Kopf auf, brachen um („276 / m“), der Stift stand allein auf einer Zeile, und die Liste rutschte weit nach unten.
 - **Folgen:** Ein Tipp mehr zum Schliessen, dafür bleibt der Kopf der Liste immer gleich hoch. Gleiches Muster wie „Liste bearbeiten“ und „Teilen“.
 
-### D-078 · „Im <Laden>“ während des Einkaufs
+### D-078 · „Bei <Laden>“ während des Einkaufs
 
-- **Entscheidung:** Während des Einkaufs steht in der Ladenzeile „Im <Laden>“ (englisch „At <shop>“, „Im“ in Grau) statt der Meterangabe, und das Laden-Symbol erscheint in der Akzentfarbe. Der Einkauf beginnt mit dem ersten Abhaken auf diesem Gerät oder beim Öffnen der Liste direkt im Supermarkt (D-020) und gilt bis 30 Minuten nach dem letzten Abhaken. Zusätzlich muss der Laden innerhalb von 50 m oder innerhalb der GPS-Ungenauigkeit (höchstens 100 m) vom letzten Standort dieser Sitzung liegen (`looksInside`); wer sich entfernt, sieht wieder die Entfernung. Das gilt auch für einen von Hand gewählten Laden. In der Ladenauswahl bleiben die Meter.
-- **Begründung:** „Im …“ soll heissen „du kaufst gerade hier ein“, nicht „du stehst in der Nähe“ (Wunsch des Inhabers). Eine feste Grenze von 20 m griffe im Gebäude kaum, weil GPS dort oft 50–100 m ungenau ist und der Ladenpunkt in OpenStreetMap oft in der Gebäudemitte liegt. Die Erkennung „Einkauf beginnt“ (D-020) bleibt streng (50 m, GPS auf 60 m genau), weil sie sonst einen Einkauf im falschen Laden erfassen könnte.
+- **Entscheidung:** Während des Einkaufs steht in der Ladenzeile „Bei <Laden>“ (englisch „At <shop>“, „Bei“ in Grau) statt der Meterangabe, und das Laden-Symbol erscheint in der Akzentfarbe. Der Einkauf beginnt mit dem ersten Abhaken auf diesem Gerät oder beim Öffnen der Liste direkt im Supermarkt (D-020) und gilt bis 30 Minuten nach dem letzten Abhaken. Zusätzlich muss der Laden innerhalb von 50 m oder innerhalb der GPS-Ungenauigkeit (höchstens 100 m) vom letzten Standort dieser Sitzung liegen (`looksInside`); wer sich entfernt, sieht wieder die Entfernung. Das gilt auch für einen von Hand gewählten Laden. In der Ladenauswahl bleiben die Meter.
+- **Begründung:** „Bei …“ soll heissen „du kaufst gerade hier ein“, nicht „du stehst in der Nähe“ (Wunsch des Inhabers). „Bei“ statt „Im“, weil es zu jedem Ladennamen passt („Bei Migros“ statt falsch „Im Migros“) und wie „Bei {Laden}“ bei den Fotos klingt. Eine feste Grenze von 20 m griffe im Gebäude kaum, weil GPS dort oft 50–100 m ungenau ist und der Ladenpunkt in OpenStreetMap oft in der Gebäudemitte liegt. Die Erkennung „Einkauf beginnt“ (D-020) bleibt streng (50 m, GPS auf 60 m genau), weil sie sonst einen Einkauf im falschen Laden erfassen könnte.
 - **Folgen:** Vor dem ersten Abhaken steht immer die Entfernung, auch im Laden. Abhaken durch andere Mitglieder zählt nicht. Die Anzeige folgt der regelmässigen Prüfung (D-080).
 
 ### D-080 · Laden regelmässig still prüfen
 
 - **Entscheidung:** Solange eine Liste offen und sichtbar ist, prüft die App höchstens alle 2 Minuten still den Standort: mit gewähltem Laden, ob man noch dort ist, sonst den Vorschlag. Dazu wie bisher beim Öffnen, beim Zurückkehren in die App und beim Beginn des Einkaufs.
-- **Begründung:** Bisher wurde nur bei diesen Ereignissen geprüft. Wer die App offen lässt und in einen anderen Laden geht, sah den alten Laden, und die Anzeige „Im <Laden>“ (D-078) wurde nicht nachgeführt.
+- **Begründung:** Bisher wurde nur bei diesen Ereignissen geprüft. Wer die App offen lässt und in einen anderen Laden geht, sah den alten Laden, und die Anzeige „Bei <Laden>“ (D-078) wurde nicht nachgeführt.
 - **Folgen:** Ohne Ortswechsel nutzt die Prüfung das letzte Ergebnis, es gibt also keine zusätzliche Anfrage an OpenStreetMap. Etwas mehr Akku für die Standortabfrage, nur solange die Liste offen ist.
 
 ### D-086 · Ladensuche: Fehler im Blatt, am Anfang häufiger neu versuchen

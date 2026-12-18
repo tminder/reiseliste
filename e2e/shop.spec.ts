@@ -5,7 +5,7 @@ import { test, LIST, expect, item, json, seed } from './helpers'
 test.describe('Im Laden, GPS im Gebäude ungenau (D-078)', () => {
   test.use({ permissions: ['geolocation'], geolocation: { latitude: 41.39, longitude: 2.17, accuracy: 80 } })
 
-  test('„Im <Laden>“ erst nach dem ersten Abhaken', async ({ page, problems }) => {
+  test('„Bei <Laden>“ erst nach dem ersten Abhaken', async ({ page, problems }) => {
     void problems
     await page.route(/nominatim/, (r) => r.fulfill(json({ address: { country_code: 'es' } })))
     await page.route(/interpreter/, (r) =>
@@ -18,7 +18,7 @@ test.describe('Im Laden, GPS im Gebäude ungenau (D-078)', () => {
     await expect(page.locator('.shop-current.here')).toHaveCount(0)
     // Erster Artikel abgehakt: Einkauf läuft
     await page.locator('.item').first().locator('.check').click()
-    await expect(page.locator('.shop-current.here')).toContainText('Im Mercadona') // 67 m entfernt, GPS auf 80 m genau
+    await expect(page.locator('.shop-current.here')).toContainText('Bei Mercadona') // 67 m entfernt, GPS auf 80 m genau
     await expect(page.locator('.shop-current')).not.toContainText(/\d+ m\b/)
   })
 })

@@ -31,7 +31,7 @@ export function ShopBar({
   chosenAt: number | null
   /** Einkauf hat begonnen: löst eine genauere Prüfung im Hintergrund aus (D-046, D-055) */
   shopping: boolean
-  /** Zuletzt beim Einkaufen aktiv (Ankunft im Laden, Abhaken): „Im <Laden>“ nur bis 30 Minuten danach (D-078) */
+  /** Zuletzt beim Einkaufen aktiv (Ankunft im Laden, Abhaken): „Bei <Laden>“ nur bis 30 Minuten danach (D-078) */
   activeAt: number | null
   /** Erstes Abhaken nach dem Öffnen: Laden nochmals genau prüfen, auch wenn der Einkauf schon lief (D-069) */
   firstChecked?: boolean
@@ -69,7 +69,7 @@ export function ShopBar({
   // Laden, für den die Karten-App gewählt wird (iPhone, D-101)
   const [mapFor, setMapFor] = useState<Shop | null>(null)
   const [pickMapApp, setPickMapApp] = useState(false)
-  // Letzter eigener Standort dieser Sitzung: für die Anzeige „Im <Laden>“ (D-078)
+  // Letzter eigener Standort dieser Sitzung: für die Anzeige „Bei <Laden>“ (D-078)
   const [pos, setPos] = useState<{ lat: number; lon: number; accuracy: number } | null>(null)
 
   /**
@@ -244,7 +244,7 @@ export function ShopBar({
     if (!state.shops && !state.loading && state.retryAt == null) void detect(true)
     setState((st) => ({ ...st, more: true }))
   }
-  // Im Laden: „Im <Laden>“ statt Meter (D-078), nur während des Einkaufs (erstes Abhaken oder Ankunft, dann bis 30 Minuten
+  // Im Laden: „Bei <Laden>“ statt Meter (D-078), nur während des Einkaufs (erstes Abhaken oder Ankunft, dann bis 30 Minuten
   // nach der letzten Aktivität) und solange man beim Laden ist. Gemessen ab dem letzten Standort dieser Sitzung.
   const here = showsInside(current, activeAt, pos)
   const options = current ? [current, ...others] : (state.shops ?? []).slice(0, 6)
