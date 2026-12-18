@@ -1,6 +1,6 @@
 // Startseite: alle Listen, neue Liste anlegen, Liste beitreten (QR-Code oder Link)
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
-import { UserPlus, ClipboardPaste, ScanLine, Plus, Trash2, Users, X } from 'lucide-react'
+import { UserPlus, ClipboardPaste, LogIn, ScanLine, Plus, Trash2, Users, X } from 'lucide-react'
 import { COUNTRY_BY_CODE, profileLangLabel, profileLangShort } from '../data/countries'
 import { AppLogo } from './AppLogo'
 import { CountryOptions } from './CountryOptions'
@@ -271,6 +271,7 @@ const QrScanner = lazy(() => import('../QrScanner'))
 function JoinList({ onClose, onScan, focusLink }: { onClose: () => void; onScan: () => void; focusLink?: boolean }) {
   const [text, setText] = useState('')
   const [error, setError] = useState(false)
+  const canPaste = !!navigator.clipboard?.readText
   const openId = (value: string) => {
     const id = listIdFrom(value)
     if (id) go(`/l/${id}`)
@@ -304,28 +305,28 @@ function JoinList({ onClose, onScan, focusLink }: { onClose: () => void; onScan:
         autoFocus={focusLink}
       />
       {error && <p className="small-text error-text">{t('linkInvalid')}</p>}
-      <div className="row-gap">
-        <button className="ghost" disabled={!text.trim()}>
-          {t('openList')}
+      {/* Immer nur eine Aktion: leeres Feld → aus der Zwischenablage einfügen, sonst → Beitreten */}
+      {text.trim() || !canPaste ? (
+        <button className="primary join-scan" disabled={!text.trim()}>
+          <LogIn size={18} /> {t('openList')}
         </button>
-        {navigator.clipboard?.readText && (
-          <button
-            type="button"
-            className="ghost"
-            onClick={async () => {
-              try {
-                const clip = await navigator.clipboard.readText()
-                setText(clip)
-                if (listIdFrom(clip)) openId(clip)
-              } catch {
-                /* Einfügen abgelehnt */
-              }
-            }}
-          >
-            <ClipboardPaste size={16} /> {t('paste')}
-          </button>
-        )}
-      </div>
+      ) : (
+        <button
+          type="button"
+          className="ghost join-scan"
+          onClick={async () => {
+            try {
+              const clip = await navigator.clipboard.readText()
+              setText(clip)
+              if (listIdFrom(clip)) openId(clip)
+            } catch {
+              /* Einfügen abgelehnt */
+            }
+          }}
+        >
+          <ClipboardPaste size={18} /> {t('paste')}
+        </button>
+      )}
     </form>
   )
 }

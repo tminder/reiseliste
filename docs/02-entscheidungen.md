@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-12-12 · Nur aktuell gültige Entscheidungen, nach Bereichen geordnet, innerhalb eines Bereichs nach Nummer. Format: Entscheidung · Begründung · Folgen. Die Nummern bleiben, auch wenn ein Eintrag den Bereich wechselt; Code und Commits verweisen darauf.
+Stand: 2026-12-18 · Nur aktuell gültige Entscheidungen, nach Bereichen geordnet, innerhalb eines Bereichs nach Nummer. Format: Entscheidung · Begründung · Folgen. Die Nummern bleiben, auch wenn ein Eintrag den Bereich wechselt; Code und Commits verweisen darauf.
 
 ## Übersicht
 
@@ -695,7 +695,7 @@ Stand: 2026-12-12 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-037 · Listen in der iPhone-App vom Home-Bildschirm öffnen
 
-- **Entscheidung:** Auf der Startseite öffnet „Liste beitreten“ ein Feld mit zwei Wegen: oben gross „QR-Code scannen“ (D-038), darunter „oder Link einfügen“. Für den Link gilt: Link (oder Text mit Link) einfügen, auf Wunsch mit „Einfügen“ aus der Zwischenablage, und die Liste öffnet sich. Wird ein Listen-Link auf dem iPhone in Safari geöffnet und war die Liste auf dem Gerät noch unbekannt (also nicht selbst angelegt), erklärt ein Hinweis über der Liste den Weg („Du bist im Browser. …“) und bietet „Link kopieren“ an. In allen anderen Fällen steht dort der Tipp aus D-061. Er lässt sich mit „Nicht mehr zeigen“ ausblenden. Auch das Teilen-Fenster nennt den Weg.
+- **Entscheidung:** Auf der Startseite öffnet „Liste beitreten“ ein Feld mit zwei Wegen: oben gross „QR-Code scannen“ (D-038), darunter „oder Link einfügen“. Unter dem Link-Feld steht immer nur ein Knopf: Ist das Feld leer, „Link aus Zwischenablage einfügen“ (fügt ein und öffnet die Liste gleich, wenn es ein Listen-Link ist); sobald etwas im Feld steht, „Beitreten“ als hervorgehobene Hauptaktion. Ohne Zugriff auf die Zwischenablage gibt es nur „Beitreten“. Wird ein Listen-Link auf dem iPhone in Safari geöffnet und war die Liste auf dem Gerät noch unbekannt (also nicht selbst angelegt), erklärt ein Hinweis über der Liste den Weg („Du bist im Browser. …“) und bietet „Link kopieren“ an. In allen anderen Fällen steht dort der Tipp aus D-061. Er lässt sich mit „Nicht mehr zeigen“ ausblenden. Auch das Teilen-Fenster nennt den Weg.
 - **Begründung:** Rückmeldung des Inhabers: Haben beide die Web-App auf dem Home-Bildschirm, klappt das Teilen nicht. iOS öffnet Links immer in Safari, und Safari und die Home-Bildschirm-App haben getrennten Speicher.
 - **Folgen:** Ein Schritt mehr für iPhone-Nutzer (Link kopieren, in der App einfügen). Eine echte Lösung wären native Apps mit Universal Links (D-009, F-006).
 
