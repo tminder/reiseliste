@@ -14,7 +14,7 @@ import { sendFeedback, type Feedback } from '../../lib/feedback'
 import { formatQty } from '../format'
 import { stepQty } from '../../lib/qty'
 import { loadRomanization, romanize } from '../../lib/romanize'
-import { attributesFor, splitAttributes } from '../../lib/attributes'
+import { attributeChoices, attributesFor, splitAttributes, withAttributes } from '../../lib/attributes'
 import { speak, speechTag, useVoice } from '../../lib/speech'
 import { PhotoStrip } from './PhotoStrip'
 import { dupKey } from './helpers'
@@ -72,6 +72,8 @@ export function ItemRow({
   const [editing, setEditing] = useState(false)
   // Bearbeiten über das Menü „…“ (D-111): Menge und Name in einem Feld, wie beim Hinzufügen („2 Milch“)
   const [editText, setEditText] = useState<string | null>(null)
+  // Merkmale beim Bearbeiten als Chips (D-114)
+  const [editAttrs, setEditAttrs] = useState<string[]>([])
   const [showCard, setShowCard] = useState(false)
   const qty = item.qty
   const author = item.author
@@ -177,15 +179,29 @@ export function ItemRow({
 
   // Bearbeiten speichern (D-111): Menge und Text neu lesen wie beim Hinzufügen. Bleibt der Name gleich, ändert nur die Menge;
   // sonst gilt der neue Text in der Sprache des Betrachters, und der Artikel wird neu im Wörterbuch gesucht.
+  // Im Feld nur Menge und Name; Merkmale stehen als Chips darunter (D-114). Steckt ein Merkmal im eigenen Text
+  // („Bio-Milch fettarm“), wird es fürs Feld herausgelöst, damit es sich abwählen lässt.
+  const ownAttrIds = ownFound.map((a) => a.id)
+  const editBase = ownFound.length && item.lang === viewer && !ownClean ? splitAttributes(own, viewer).rest || own : own
+  const startEdit = () => {
+    setEditText(qty ? `${qty} ${editBase}` : editBase)
+    setEditAttrs(ownAttrIds)
+  }
   const saveEdit = () => {
     if (editText === null) return
     const { qty: newQty, text: newText } = splitQuantity(editText.trim())
     setEditText(null)
     if (!newText.trim()) return
     const before = { text: item.text, qty: item.qty, lang: item.lang, conceptId: item.conceptId }
-    const sameName = newText.trim() === own.trim()
-    const patch = sameName ? { qty: newQty } : { qty: newQty, text: newText.trim(), lang: viewer, conceptId: findConcept(newText.trim(), viewer) }
-    if (sameName && newQty === item.qty) return
+    const sameName = newText.trim() === editBase.trim()
+    const sameAttrs = editAttrs.length === ownAttrIds.length && editAttrs.every((id) => ownAttrIds.includes(id))
+    const text = withAttributes(newText.trim(), editAttrs, viewer)
+    // Nur Merkmale geändert: Artikel bleibt derselbe, kein neues Nachschlagen
+    const patch =
+      sameName && sameAttrs
+        ? { qty: newQty }
+        : { qty: newQty, text, lang: viewer, conceptId: sameName ? item.conceptId : findConcept(text, viewer) }
+    if (sameName && sameAttrs && newQty === item.qty) return
     onLocalChange(item.id)
     void store.updateItem(item.id, patch)
     onEdited?.(item.id, sameName ? own : newText.trim(), before)
@@ -364,7 +380,7 @@ export function ItemRow({
                     role="menuitem"
                     onClick={() => {
                       setShowMenu(false)
-                      setEditText(qty ? `${qty} ${own}` : own)
+                      startEdit()
                     }}
                   >
                     <Pencil size={18} /> {t('edit')}
@@ -402,14 +418,34 @@ export function ItemRow({
               saveEdit()
             }}
           >
+            {/* Ein Feld mit eingebetteten Knöpfen (D-114): Enter speichert, Escape bricht ab */}
             <input value={editText} onChange={(e) => setEditText(e.target.value)} aria-label={t('edit')} autoFocus enterKeyHint="done" onKeyDown={(e) => e.key === 'Escape' && setEditText(null)} />
-            <button className="primary small" disabled={!editText.trim()}>
-              OK
+            <button type="button" className="field-btn" aria-label={t('cancel')} onClick={() => setEditText(null)}>
+              <X size={18} />
             </button>
-            <button type="button" className="ghost small" aria-label={t('cancel')} onClick={() => setEditText(null)}>
-              <X size={16} />
+            <button className="field-btn save" aria-label={t('save')} disabled={!editText.trim()}>
+              <Check size={18} strokeWidth={2.75} />
             </button>
           </form>
+        )}
+        {editText !== null && (
+          <div className="attr-chips">
+            {attributeChoices(item.conceptId, viewer).map((c) => {
+              const on = editAttrs.includes(c.id)
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={on ? 'chip on' : 'chip'}
+                  aria-pressed={on}
+                  onClick={() => setEditAttrs(on ? editAttrs.filter((id) => id !== c.id) : [...editAttrs, c.id])}
+                >
+                  {on && <Check size={14} strokeWidth={3} />}
+                  {c.text}
+                </button>
+              )
+            })}
+          </div>
         )}
         {FEATURES.community && !local && !editing && (
           <button className="link" onClick={() => setEditing(true)}>
@@ -427,10 +463,12 @@ export function ItemRow({
               setEditing(false)
             }}
           >
-            <input value={override} onChange={(e) => setOverride(e.target.value)} placeholder={t('localTermPlaceholder')} autoFocus />
-            <button className="primary small">OK</button>
-            <button type="button" className="ghost small" aria-label={t('cancel')} onClick={() => setEditing(false)}>
-              <X size={16} />
+            <input value={override} onChange={(e) => setOverride(e.target.value)} placeholder={t('localTermPlaceholder')} autoFocus enterKeyHint="done" onKeyDown={(e) => e.key === 'Escape' && setEditing(false)} />
+            <button type="button" className="field-btn" aria-label={t('cancel')} onClick={() => setEditing(false)}>
+              <X size={18} />
+            </button>
+            <button className="field-btn save" aria-label={t('save')} disabled={!override.trim()}>
+              <Check size={18} strokeWidth={2.75} />
             </button>
           </form>
         )}

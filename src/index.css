@@ -345,13 +345,105 @@ button.link {
 .checked .main .txt {
   background-size: 100% 2px;
 }
+/* Bearbeiten direkt in der Zeile (D-114): ein Feld, Abbrechen und Speichern als runde Symbole darin */
 .override {
   display: flex;
-  gap: 6px;
-  margin-top: 4px;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+  padding: 3px 4px 3px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.override:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .override input {
-  padding: 7px 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+.override .field-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--muted);
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+}
+.override .field-btn:hover {
+  background: var(--line);
+  color: var(--text);
+}
+.override .field-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.override .field-btn.save {
+  background: var(--accent);
+  color: #fff;
+}
+.override .field-btn.save:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.override .field-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-color-scheme: dark) {
+  .override .field-btn.save {
+    color: #052e16;
+  }
+}
+/* Merkmale beim Bearbeiten (D-114): Chips zum An- und Abwählen */
+.attr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.attr-chips .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.attr-chips .chip.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 500;
+}
+.attr-chips .chip svg {
+  color: var(--accent);
+  margin-left: -2px;
+}
+.attr-chips .chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .override,
+  .override .field-btn,
+  .attr-chips .chip {
+    transition: none;
+  }
 }
 
 
