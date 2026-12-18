@@ -14,9 +14,11 @@ Auslöser: Der Inhaber sagt „Wörterbuch-Ernte“ (oder „Wörterbuch-Feedbac
    - Jede Meldung pro Gerät nur einmal. Gespeichert in Supabase (`dictionary_feedback`), 180 Tage.
      Gelesen wird nur über die Zusammenfassung `dictionary_feedback_summary` (ohne Nutzer- und Listen-Kennungen).
 2. **Ernten (von Hand), einer der zwei Wege:**
-   - **Export-Workflow (Standard):** GitHub → Actions → „Wörterbuch-Feedback exportieren“ → Run workflow.
-     Schwelle: nur Einträge von mindestens 2 verschiedenen Personen (`min_users`, nicht unter 2 setzen, weil die
-     Datei im öffentlichen Repo landet). Ergebnis: `docs/woerterbuch-feedback.csv`. Bei Vorschlägen stehen in
+   - **Export-Workflow (Standard):** „Wörterbuch-Feedback exportieren“ läuft am 1. jedes Monats von selbst, von Hand
+     über GitHub → Actions → Run workflow. Schwelle: nur Einträge von mindestens 2 verschiedenen Personen
+     (`min_users`, der Job lehnt weniger ab, weil die Datei im öffentlichen Repo landet). Gibt es Neues, öffnet er
+     einen Pull Request „Wörterbuch-Ernte: neue Rückmeldungen“ mit `docs/woerterbuch-feedback.csv` (ein offener PR
+     wird beim nächsten Lauf aktualisiert). Bei Vorschlägen stehen in
      `off_term` und `off_suggestion` die Zahl der Produkte im Reiseland bei Open Food Facts, deren Name den Begriff
      enthält.
    - **Blick in die Rohdaten (nur lesend):** Supabase → SQL Editor:
@@ -27,10 +29,12 @@ Auslöser: Der Inhaber sagt „Wörterbuch-Ernte“ (oder „Wörterbuch-Feedbac
      Gespräch mit Claude und kommt nicht ins Repo; ins Wörterbuch gehen daraus nur allgemeine Supermarkt-Begriffe.
    - Die Korrekturvorschläge des Community-Moduls (`term_suggestions_summary`, Workflow „Korrekturvorschläge
      exportieren“, D-024) gehören erst dazu, wenn das Modul eingeschaltet ist (D-027).
-3. **Auswerten mit Claude (von Hand):** Claude in diesem Repo bitten: „Wörterbuch-Ernte“. Claude fasst zuerst
+3. **Auswerten mit Claude (von Hand):** Liegt ein PR „Wörterbuch-Ernte: neue Rückmeldungen“ offen, Claude in diesem
+   Repo bitten: „Wörterbuch-Ernte“. Claude fasst zuerst
    zusammen: Zahl der Einträge, häufigste `miss`-Begriffe, Sprachen der Eingabe und Reiseländer, dann die
    Änderungen nach den Regeln unten.
-4. **Übernehmen:** Änderungen ins Wörterbuch, `npm test`, Commit „Wörterbuch-Ernte: Rückmeldungen übernommen“.
+4. **Übernehmen:** Änderungen ins Wörterbuch, `npm test`, Commit „Wörterbuch-Ernte: Rückmeldungen übernommen“ auf den
+   Branch des Export-PRs, dann den PR mergen (CSV und Wörterbuch zusammen).
 5. **Abschluss:** In `docs/05-pruefungen.md` bei R-004 „Zuletzt“ auf das Datum setzen (im selben Commit). Dem Inhaber
    eine kurze Liste der Änderungen und der bewusst nicht übernommenen Einträge geben.
 
