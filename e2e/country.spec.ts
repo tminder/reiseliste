@@ -76,7 +76,7 @@ test.describe('Reiseland nach Sprache (D-041)', () => {
     void problems
     await open(page, 'de')
     await expect(page.locator('.topbar .sub')).toContainText('Spanien', { timeout: 10_000 })
-    await expect(page.locator('.toast')).toContainText('Reiseland')
+    await expect(page.locator('.toast')).toContainText('Land auf')
   })
 
   test('Fest gewähltes Reiseland (D-057): Liste bleibt bei Italien', async ({ page, problems }) => {
@@ -174,7 +174,7 @@ test('Neue Liste auf „Automatisch“ ohne Standort: Blatt mit „Land selbst w
   await page.getByLabel('Name', { exact: true }).fill('Rundreise')
   await page.getByRole('button', { name: /Liste erstellen/ }).click()
   const sheet = page.locator('.sheet')
-  await expect(sheet).toContainText('wechselt das Reiseland mit deinem Standort')
+  await expect(sheet).toContainText('wechselt das Land mit deinem Standort')
   await sheet.getByRole('button', { name: 'Land selbst wählen' }).click()
   await sheet.locator('select').selectOption('IT')
   await sheet.getByRole('button', { name: 'Liste erstellen' }).click()
@@ -259,7 +259,7 @@ test.describe('„Automatisch (…)“ in den Listen-Einstellungen (D-057)', () 
     await expect(page.locator('.sheet')).toContainText('auch zu Hause')
   })
 
-  test('fest gewähltes Land → „Automatisch“: neues Land ohne Hinweis „Reiseland geändert“', async ({ page, problems }) => {
+  test('fest gewähltes Land → „Automatisch“: neues Land ohne Hinweis „Land geändert“', async ({ page, problems }) => {
     void problems
     await page.route(/nominatim/, (r) => r.fulfill(json({ address: { country_code: 'es' } })))
     await page.route(/interpreter/, (r) => r.fulfill(json({ elements: [] })))
@@ -278,6 +278,6 @@ test.describe('„Automatisch (…)“ in den Listen-Einstellungen (D-057)', () 
     await page.getByRole('button', { name: 'Speichern' }).click()
     await expect(page.locator('.item').first()).toContainText('leche')
     await page.waitForTimeout(800)
-    await expect(page.getByText(/Reiseland auf/)).toHaveCount(0)
+    await expect(page.getByText(/Land auf/)).toHaveCount(0)
   })
 })
