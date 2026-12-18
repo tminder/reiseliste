@@ -252,10 +252,13 @@ test('Umrechnen: Euro in Franken, Richtung tauschen (D-093)', async ({ page, pro
   await page.getByRole('button', { name: 'Menü' }).click()
   await page.getByRole('menuitem', { name: 'Umrechnen' }).click()
   await expect(page.locator('.convert-result')).toContainText('9.40')
-  await expect(page.locator('.convert-result')).toContainText('CHF')
+  await expect(page.locator('.convert-result')).toHaveAttribute('aria-label', /CHF/)
   await page.getByRole('button', { name: 'Richtung tauschen' }).click()
   await expect(page.locator('.convert-result')).toContainText('10.64')
   await expect(page.locator('.sheet')).toContainText('20.11.2026')
+  await expect(page.locator('.convert-rate')).toContainText('1 CHF = 1.064 EUR')
+  // Eigene Währung im eigenen Feld wählen (D-093)
+  await expect(page.getByRole('combobox', { name: 'Deine Währung' })).toHaveValue('CHF')
 })
 
 test.describe('Fotos mit Laden (D-094)', () => {
