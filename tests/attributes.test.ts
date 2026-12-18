@@ -1,7 +1,7 @@
 // Merkmale wie „gefroren“ (D-098)
 import { beforeAll, describe, expect, it } from 'vitest'
 import { LANGS } from '../src/data/dictionary'
-import { attributesFor } from '../src/lib/attributes'
+import { attributeChoices, attributesFor, withAttributes } from '../src/lib/attributes'
 import { findConcept, loadLanguages, nameIn } from '../src/lib/translate'
 
 beforeAll(() => loadLanguages(LANGS))
@@ -63,5 +63,25 @@ describe('keine Fehltreffer im Wörterbuch', () => {
     const hits: string[] = []
     for (const l of LANGS) for (const c of CONCEPTS) for (const n of namesIn(c.id, l)) if (attributesFor(n, l, c.id, 'en').length) hits.push(`${l}:${n}`)
     expect(hits).toEqual([])
+  })
+})
+
+describe('Merkmale beim Bearbeiten (D-114)', () => {
+  it('jedes Merkmal wird in jeder Sprache aus dem zusammengesetzten Text wieder erkannt', () => {
+    const ids = attributeChoices(null, 'de').map((c) => c.id)
+    for (const lang of LANGS) {
+      for (const id of ids) {
+        const text = withAttributes(nameIn('himbeeren', lang) ?? 'x', [id], lang)
+        expect(attributesFor(text, lang, 'himbeeren', lang).map((a) => a.id), `${lang}: ${text}`).toEqual([id])
+      }
+      const all = withAttributes(nameIn('himbeeren', lang) ?? 'x', ids, lang)
+      expect(attributesFor(all, lang, 'himbeeren', lang).map((a) => a.id), `${lang}: ${all}`).toEqual(ids)
+    }
+  })
+
+  it('Name bleibt erkennbar, Merkmal ohne doppelten TK-Zusatz', () => {
+    expect(withAttributes('Himbeeren', ['organic', 'frozen'], 'de')).toBe('Himbeeren (tiefgekühlt, Bio)')
+    expect(findConcept('Himbeeren (tiefgekühlt, Bio)', 'de')).toBe('himbeeren')
+    expect(attributeChoices('tkspinat', 'de').map((c) => c.id)).not.toContain('frozen')
   })
 })

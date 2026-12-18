@@ -471,7 +471,7 @@ test('Artikel über das Menü „…“ bearbeiten, mit Rückgängig (D-111)', a
   await row.getByRole('button', { name: 'Mehr' }).click()
   await page.getByRole('menuitem', { name: 'Bearbeiten' }).click()
   await row.getByRole('textbox', { name: 'Bearbeiten' }).fill('500 g Butter')
-  await row.getByRole('button', { name: 'OK' }).click()
+  await row.getByRole('button', { name: 'Speichern' }).click()
   await expect(row).toContainText('Butter')
   await expect(row).toContainText('mantequilla')
   await expect(row.locator('.qty')).toHaveText('500 g')
@@ -479,6 +479,31 @@ test('Artikel über das Menü „…“ bearbeiten, mit Rückgängig (D-111)', a
   await page.getByRole('button', { name: 'Rückgängig' }).click()
   await expect(row).toContainText('Milch')
   await expect(row.locator('.qty')).toHaveText('3x')
+})
+
+test('Merkmale beim Bearbeiten als Chips an- und abwählen (D-114)', async ({ page, problems }) => {
+  void problems
+  await seed(page, [item(1, 'Himbeeren tiefgekühlt', 'himbeeren')])
+  await page.goto(`/#/l/${LIST}`)
+  const row = page.locator('.item').first()
+  await expect(row.getByRole('img', { name: 'tiefgekühlt' })).toBeVisible()
+  await row.getByRole('button', { name: 'Mehr' }).click()
+  await page.getByRole('menuitem', { name: 'Bearbeiten' }).click()
+  // Im Feld nur der Name, das Merkmal als gewählter Chip
+  await expect(row.getByRole('textbox', { name: 'Bearbeiten' })).toHaveValue('Himbeeren')
+  await expect(row.getByRole('button', { name: '❄️ tiefgekühlt' })).toHaveAttribute('aria-pressed', 'true')
+  await row.getByRole('button', { name: '❄️ tiefgekühlt' }).click()
+  await row.getByRole('button', { name: '🌱 Bio' }).click()
+  await row.getByRole('button', { name: 'Speichern' }).click()
+  await expect(row.getByRole('img', { name: 'Bio' })).toBeVisible()
+  await expect(row.getByRole('img', { name: 'tiefgekühlt' })).toHaveCount(0)
+  await expect(row).toContainText('frambuesas')
+  // Escape bricht ab, ohne zu ändern
+  await row.getByRole('button', { name: 'Mehr' }).click()
+  await page.getByRole('menuitem', { name: 'Bearbeiten' }).click()
+  await row.getByRole('textbox', { name: 'Bearbeiten' }).press('Escape')
+  await expect(row.getByRole('textbox', { name: 'Bearbeiten' })).toHaveCount(0)
+  await expect(row.getByRole('img', { name: 'Bio' })).toBeVisible()
 })
 
 test('Hängt das Laden, „Neu laden“ anbieten (D-112)', async ({ page, problems }) => {

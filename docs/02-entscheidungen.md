@@ -74,6 +74,7 @@ Stand: 2026-12-18 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-109 · Kopf der Liste knapp: eine Angabe neben dem Laden, Fortschritt erst ab dem ersten Haken
 - D-110 · Menge per Wischen ändern (Test)
 - D-111 · Artikel über das Menü „…“ bearbeiten
+- D-114 · Bearbeiten in einem Feld mit Symbolen, Merkmale als Chips
 
 **Im Laden** – Ladensuche, Öffnungszeiten, Fotos, Zeigen-Karte, Umrechnen
 
@@ -546,6 +547,12 @@ Stand: 2026-12-18 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ## Im Laden
 
+
+### D-114 · Bearbeiten in einem Feld mit Symbolen, Merkmale als Chips
+
+- **Entscheidung:** Das Feld zum Bearbeiten (D-111) und für den eigenen Landesbegriff ist ein einziges Eingabefeld mit dezentem Rahmen, das beim Tippen grün umrandet wird. Rechts im Feld stehen ✕ (Abbrechen) und ein runder grüner ✓ (Speichern, leer nicht möglich) statt „OK“ und eines getrennten Knopfs. Enter speichert, Escape bricht ab. Beim Bearbeiten stehen unter dem Feld die Merkmale (D-098) als Chips: ❄️ tiefgekühlt, 🌱 Bio, laktosefrei, glutenfrei, vegan. Gewählte sind grün mit ✓, ein Tipp schaltet um; Merkmale, die der Artikel schon enthält (❄️ bei Tiefkühl-Begriffen), fehlen. Im Feld stehen nur Menge und Name. Gespeichert wird wie bei den Vorschlägen: „Himbeeren (tiefgekühlt, Bio)“. Ändern sich nur die Merkmale, bleibt der Artikel im Wörterbuch derselbe.
+- **Begründung:** Wunsch des Inhabers („moderner, eleganter“). Vorher zeigte das Feld nur „Himbeeren“, das Merkmal steckte unsichtbar im Text: Es liess sich weder entfernen noch hinzufügen, und beim Umbenennen ging es verloren.
+- **Folgen:** Merkmale aus mehreren Wörtern („sin lactosa“) in einem frei eingegebenen Text werden fürs Feld nicht herausgelöst (S-063). Tippt man ein Merkmal ins Feld („Himbeeren bio“), wird es wie bisher erkannt, der Chip zeigt es aber erst beim nächsten Bearbeiten.
 ### D-010 · Produktfotos aus Open Food Facts, über die Produktkategorie
 
 - **Entscheidung:** Ein Kamera-Knopf am Artikel zeigt bis zu 4 Packungsfotos aus Open Food Facts, als eigene Zeile über die ganze Breite der Artikelkarte (Wunsch des Inhabers). Den Knopf gibt es nur bei offenen Artikeln und nur, wenn ein Laden gefunden oder gewählt ist (D-011). Ohne Laden sind allgemeine Landesfotos wenig hilfreich. Gesucht wird über die **Produktkategorie** (z. B. Milch → `en:milks`), nicht per Freitext. Unterkategorien kommen mit (in Open Food Facts ist z. B. Ketchup eine Tomatensauce); das wird in Kauf genommen, Einzelkorrekturen pro Artikel gibt es bewusst nicht (Entscheidung des Inhabers: zu aufwendig, keine allgemeine Lösung). Die Suche ist auf Produkte im Reiseland beschränkt (jedes Land der App braucht dafür seinen Länder-Tag, ein Test prüft das; Liechtenstein nutzt die Schweiz), die meistgescannten kommen zuerst. Zuerst kommen Produkte der Kette dieses Ladens, sonst die üblichen Produkte im Land; dafür genügt eine Anfrage pro Artikel (24 Produkte mit ihren Läden, die Kette wird in der App vorgezogen; erkannt am Namen der Kette oder an seinem ersten Wort, z. B. „Carrefour Express“ auch als „carrefour“). Für lose Ware (Obst, Gemüse, Frischfleisch, Fisch) und für Non-Food (Haushalt, Drogerie, Baby) gibt es keinen Foto-Knopf. Für eigene Landesbegriffe ohne Eintrag im Wörterbuch wird per Freitext gesucht. Dabei zählen nur Produkte, deren Name mit dem Begriff beginnt oder ihn als ganzes Wort enthält. Die Fotos werden nur auf Antippen gesucht („Fotos werden gesucht …“), 90 Tage lokal gespeichert und bleiben offline verfügbar. Die App stellt höchstens 8 Suchen pro Minute (Open Food Facts erlaubt 10 pro Minute und IP, sonst droht eine Sperre); weitere warten. Ist Open Food Facts ausgelastet oder nicht erreichbar, versucht es die App automatisch erneut (1, 2, dann alle 5 Min.), mit kurzer Meldung „Fotos gerade nicht verfügbar. Neuer Versuch in 45 s“ (ab einer Minute in Minuten), ohne „jetzt“: Früher fragen würde das Limit verletzen (D-094). Im selben Bereich steht über den Fotos der Tipp zum Artikel, falls es einen gibt (D-095). Die Quelle wird genannt (CC BY-SA). Es gibt keine KI-Bilder und keine Fotos aus Online-Shops von Supermärkten oder Herstellern.

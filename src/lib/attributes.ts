@@ -146,3 +146,14 @@ export function suggestWithAttributes(input: string, lang: Lang, limit = 5, regi
     })
   return [...plain, ...extra].slice(0, limit)
 }
+
+/** Merkmale zum An- und Abwählen beim Bearbeiten (D-114), ohne die, die der Artikel schon enthält (❄️ bei TK-Spinat) */
+export function attributeChoices(conceptId: string | null, lang: Lang): { id: string; text: string }[] {
+  return ATTRIBUTES.filter((a) => !conceptId || !a.skip(conceptId)).map((a) => ({ id: a.id, text: attributeLabel(a.id, lang) }))
+}
+
+/** Name und gewählte Merkmale zu einem Text wie bei den Vorschlägen (D-098): „Himbeeren (tiefgekühlt, Bio)“ */
+export function withAttributes(name: string, ids: string[], lang: Lang): string {
+  const order = ATTRIBUTES.map((a) => a.id).filter((id) => ids.includes(id))
+  return order.length ? `${name} (${order.map((id) => attributeLabel(id, lang, false)).join(', ')})` : name
+}
