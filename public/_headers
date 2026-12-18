@@ -1,0 +1,19 @@
+# HTTP-Header für Cloudflare Pages (D-115). GitHub Pages ignoriert diese Datei.
+# Die eigentliche Content-Security-Policy bleibt als <meta>-Tag im HTML (D-049).
+# Hier nur, was ein <meta>-Tag nicht kann: Einbetten in fremde Seiten verbieten.
+
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Dateien mit Hash im Namen ändern sich nie: ein Jahr im Browser behalten
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Service Worker und Versionskennung (D-035) immer frisch prüfen
+/sw.js
+  Cache-Control: no-cache
+/version.json
+  Cache-Control: no-cache

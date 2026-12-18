@@ -32,7 +32,7 @@ Regeln (Details in `docs/README.md`):
 
 ## Technik
 
-- React 19, Vite, TypeScript, PWA (`vite-plugin-pwa`), Supabase. Deployment auf GitHub Pages per Push auf `main`.
+- React 19, Vite, TypeScript, PWA (`vite-plugin-pwa`), Supabase. Deployment per Push auf `main` (Workflow „Deploy“) auf GitHub Pages und, sobald eingerichtet, auf Cloudflare Pages. Umzug zu Cloudflare läuft (D-115): HTTP-Header in `public/_headers`.
 - `npm run build` muss fehlerfrei durchlaufen, bevor du pushst.
 - Wörterbuch: `src/data/dictionary/` – `concepts.json` (ein Eintrag pro Artikel), eine Datei pro Sprache, Länder-Abweichungen als `<sprache>-<LAND>.json` (D-053). Oberflächentexte: `src/locales/<sprache>.json` im ICU-Format.
 - Wörterbuch-Feedback auswerten (Inhaber sagt z. B. „Wörterbuch-Feedback auswerten“): Regeln in `docs/woerterbuch-feedback.md` (D-059).
